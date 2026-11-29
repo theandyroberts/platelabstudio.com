@@ -46,3 +46,9 @@ export function isLaunchAccountPath(pathname: string): boolean {
 export function canonicalWebHostname(hostname: string): string | null {
   return LEGACY_WEB_HOST_REDIRECTS.get(hostname.toLowerCase()) ?? null;
 }
+
+/** Editorial pages and their dedicated media are public during the studio launch. */
+export function isPublicEditorialPath(pathname: string): boolean {
+  return pathname === "/blog" || pathname.startsWith("/blog/") ||
+    pathname.startsWith("/media/blog/") || ["/robots.txt", "/sitemap.xml"].includes(pathname);
+}

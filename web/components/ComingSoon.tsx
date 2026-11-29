@@ -28,6 +28,7 @@ export function ComingSoon() {
           The new Plate Lab is coming soon
         </p>
         <MailingListForm />
+        <p className="launch-blog-link"><Link href="/blog">From the studio &amp; the lab <span aria-hidden="true">↗</span></Link><span>Watch our November lab update</span></p>
       </section>
       <p className="mono coming-soon-footer">© 2026 The Plate Lab</p>
     </main>

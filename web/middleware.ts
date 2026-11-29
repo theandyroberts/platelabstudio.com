@@ -7,6 +7,7 @@ import {
   hostnameFromHost,
   isComingSoonHostname,
   isLaunchAccountPath,
+  isPublicEditorialPath,
 } from "@/lib/siteHosts";
 
 export async function middleware(request: NextRequest) {
@@ -22,6 +23,9 @@ export async function middleware(request: NextRequest) {
     redirectUrl.port = "";
     return NextResponse.redirect(redirectUrl, 308);
   }
+
+  // Published editorial pages have no catalog or authentication dependency.
+  if (isPublicEditorialPath(request.nextUrl.pathname)) return NextResponse.next();
 
   if (isComingSoonHostname(hostname) && !(process.env.AUTH_ACCOUNTS_ENABLED === "true" && isLaunchAccountPath(request.nextUrl.pathname))) {
     // The launch site stays independent of Supabase, including its direct URL.

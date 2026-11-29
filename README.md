@@ -260,8 +260,8 @@ Keep the previous image and a root-only Compose/environment snapshot under
 details, media range requests, authentication and the new release's routes.
 
 The public coming-soon site remains a separate deployment, but its source now
-lives on `main` too. Production hostnames render only the launch page and mailing
-list form, without a Supabase dependency. Localhost and staging render the full
+lives on `main` too. Production hostnames render the launch page, mailing
+list form and public journal, without a Supabase dependency. Localhost and staging render the full
 product. The last verified public image was built from the historical
 `agent/studio-coming-soon` branch; repository consolidation does not replace that
 running image. Both web applications now source `main` with automatic deployment
@@ -271,3 +271,8 @@ not update the public deployment.
 [The July deployment notes](docs/2026-07-22-deploy-coolify.md) are historical;
 their statement that the public app tracks `main` no longer describes the
 current deployment.
+
+### Public journal
+
+The studio journal at `/blog` is available alongside the coming-soon homepage.
+See [publishing and media delivery](docs/runbooks/public-blog.md).

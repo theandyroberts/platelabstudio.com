@@ -2446,3 +2446,5 @@ body:has(.planning-theme) .site-nav > a { font-size: 17px; }
 .scene-grid-thumb:hover, .scene-grid-thumb:focus-visible { outline: 2px solid #397954; outline-offset: 2px; }
 .scene-thumb-chosen { position: absolute; bottom: 2px; right: 2px; background: #24743d; color: white; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; font-weight: 800; }
 .scene-row-actions button.scene-details-arrow { font-size: 24px; line-height: 1; min-width: 38px; padding: 7px!important; }
+
+.launch-blog-link{margin-top:32px;display:grid;gap:7px;font-size:18px}.launch-blog-link a{color:var(--paper);text-underline-offset:5px}.launch-blog-link a:hover{color:var(--orange)}.launch-blog-link>span{font-size:13px;color:var(--paper-60)}

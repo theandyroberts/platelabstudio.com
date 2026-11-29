@@ -38,3 +38,6 @@ __pycache__/
 *.py[cod]
 .env.*
 !.env.example
+
+# Isolated production preview build
+web/.next-blog-release/

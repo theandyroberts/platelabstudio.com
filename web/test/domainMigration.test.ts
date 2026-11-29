@@ -36,3 +36,20 @@ test("production routing honors the proxy hostname", async () => {
   }));
   assert.equal(response.headers.get("x-middleware-rewrite"), "http://localhost:3000/coming-soon");
 });
+
+test("public blog, captions and video pass through without a catalog session", async () => {
+  for (const path of ["/blog", "/blog/lab-update-november-2026", "/media/blog/lab-update-november-2026-v8.mp4", "/media/blog/lab-update-november-2026-v8.vtt", "/robots.txt", "/sitemap.xml"]) {
+    const response = await middleware(request("platelabstudio.com", path));
+    assert.equal(response.headers.get("x-middleware-next"), "1", path);
+    assert.equal(response.headers.get("x-middleware-rewrite"), null, path);
+  }
+});
+
+test("editorial access does not open catalog, account or other media routes", async () => {
+  for (const path of ["/blog-admin", "/media/blog-private/file.mp4", "/media/site/private.mp4", "/plate/PL123", "/order", "/account"]) {
+    const response = await middleware(request("platelabstudio.com", path));
+    assert.equal(response.headers.get("x-middleware-rewrite"), "https://platelabstudio.com/coming-soon", path);
+  }
+  const response = await middleware(request("www.platelabstudio.com", "/blog/lab-update-november-2026"));
+  assert.equal(response.headers.get("location"), "https://platelabstudio.com/blog/lab-update-november-2026");
+});
