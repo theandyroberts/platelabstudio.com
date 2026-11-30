@@ -1,3 +1,4 @@
+import { LinkArrow } from "@/components/LinkArrow";
 import { ComingSoonGlobe } from "@/components/ComingSoonGlobe";
 import { Logo } from "@/components/Logo";
 import { MailingListForm } from "@/components/MailingListForm";
@@ -10,7 +11,7 @@ export function ComingSoon() {
       <ComingSoonGlobe />
       <section className="coming-soon-content">
         <Logo />
-        {process.env.AUTH_ACCOUNTS_ENABLED === "true" && <Link className="launch-account-link mono" href="/login">Log in / Create account →</Link>}
+        {process.env.AUTH_ACCOUNTS_ENABLED === "true" && <Link className="launch-account-link mono" href="/login">Log in / Create account <LinkArrow direction="right" /></Link>}
         <div className="coming-soon-horizon" />
         <p className="mono accent">360×180 environments</p>
         <h1>
@@ -28,7 +29,7 @@ export function ComingSoon() {
           The new Plate Lab is coming soon
         </p>
         <MailingListForm />
-        <p className="launch-blog-link"><Link href="/blog">From the studio &amp; the lab <span aria-hidden="true">↗</span></Link><span>Watch our November lab update</span></p>
+        <p className="launch-blog-link"><Link href="/blog">From the studio &amp; the lab <LinkArrow /></Link><span>Watch our November lab update</span></p>
       </section>
       <p className="mono coming-soon-footer">© 2026 The Plate Lab</p>
     </main>

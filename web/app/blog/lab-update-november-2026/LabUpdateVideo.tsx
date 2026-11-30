@@ -1,4 +1,6 @@
 "use client";
+import { LinkArrow } from "@/components/LinkArrow";
+
 import { useRef, useState } from "react";
 import styles from "../blog.module.css";
 
@@ -63,7 +65,7 @@ export function LabUpdateVideo() {
       Your browser does not support this video. <a href={MP4}>Open the video directly</a>.
     </video>
     <p className={styles.caption}>November 2026 · 3 minutes 38 seconds · English captions available</p>
-    <p className={styles.videoHelp}><a href={MP4}>Open video directly ↗</a><span>Use this link if the player has trouble loading.</span></p>
+    <p className={styles.videoHelp}><a href={MP4}>Open video directly <LinkArrow /></a><span>Use this link if the player has trouble loading.</span></p>
     {error && <p className={styles.caption} role="alert">The video couldn’t load. <button type="button" onClick={() => { setError(false); video.current?.load(); play(); }}>Try again</button> or use the direct video link above.</p>}
     <nav className={styles.chapters} aria-label="Video chapters">
       {chapters.map(([time,label]) => <button type="button" key={time} onClick={() => seek(time)}><time>{Math.floor(time/60)}:{String(Math.floor(time%60)).padStart(2,"0")}</time>{label}</button>)}
