@@ -34,3 +34,27 @@ Revision 9 removes the on-screen budget and the article’s budget sentence. The
 legacy v8 media URL also serves the clean video so an older link does not expose
 the removed text. Private budgeting and research-priority discussions remain
 outside the public update.
+
+## Mobile delivery (November 30)
+
+The player offers native HLS first and a simple progressive MP4 fallback, plus
+an always-visible direct video link. HLS has 360p, 720p and 1080p H.264/AAC VOD
+renditions with aligned keyframes. Delivery copies contain only video and audio;
+WebVTT captions and chapter buttons remain on the page. The MP4 uses 720p,
+8-bit limited-range BT.709 and fast-start metadata. The creative master is
+unchanged and still excludes the budget line.
+
+Runtime files under the existing media mount:
+
+- `blog/lab-update-november-2026-stream-v1/master.m3u8` and its three rendition folders
+- `blog/lab-update-november-2026-mobile-v1.mp4`
+
+The encoder and segment checks are preserved under
+`brag-output-v9/work/mobile-delivery/`. A cold-start chapter click waits for
+metadata before seeking. An HLS failure can fall back to the progressive file;
+the direct link remains usable without the embedded player.
+
+The reported iPhone failure was a black player with no duration. HTTP byte-range
+responses were healthy, and the original MP4 decoded using macOS AVFoundation;
+the exact device-specific cause was not reproduced. Validate the replacement
+on the affected phone as well as native HLS playback and HTTP delivery.
