@@ -26,3 +26,10 @@ test('internal amounts stay out of client catalog and order data',()=>{
  assert.equal(raw.pricing.totalUsd,12345);
  assert.ok(!('estimateUsd' in customerItems(fixture.items)[0]));
 });
+
+test('a populated shot category leads incidental references without unrelated results',()=>{
+ const category={...bridge,sku:'PL-1234567',source_metadata:{shotType:'tunnel'}};
+ const passing={...bridge,keyword_score:0.01};
+ const neighbor={...bridge,semantic_score:0.40};
+ assert.deepEqual(relevantMatches([passing,neighbor,tunnel,category],'Tunnel'),[category,tunnel,passing]);
+});

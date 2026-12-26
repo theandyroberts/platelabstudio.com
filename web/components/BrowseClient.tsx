@@ -61,7 +61,7 @@ function FacetGroup({
             data-on={value === opt}
             onClick={() => onChange(value === opt ? null : opt)}
           >
-            {display?.[opt] ?? opt}
+            {display?.[opt] ?? (opt === "unverified" ? "Unspecified" : opt)}
           </button>
         ))}
       </div>

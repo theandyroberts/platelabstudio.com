@@ -69,6 +69,7 @@ const BROWSE_FILTER_LABELS: Partial<
 };
 
 const BROWSE_FILTER_VALUE_LABELS: Record<string, string> = {
+  unverified: "Unspecified",
   "led-volume": "LED Volume",
   "green-screen": "Green Screen",
   projection: "Projection",

@@ -43,6 +43,8 @@ export async function reverifyHandoff(transferId: string): Promise<void> {
 export async function publishPlateAction(sku: string): Promise<void> {
   await requireAdmin();
   await publishDraft(sku);
+  revalidatePath("/browse");
+  revalidatePath("/");
   revalidatePath("/admin/drafts");
 }
 

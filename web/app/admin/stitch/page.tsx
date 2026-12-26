@@ -1,3 +1,4 @@
+import { AdminNav } from "@/components/admin/AdminNav";
 import fs from "node:fs";
 import path from "node:path";
 import { requireAdmin } from "@/lib/admin/session";
@@ -103,6 +104,7 @@ export default async function StitchReviewsPage() {
 
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "48px 24px" }}>
+      <AdminNav current="stitch" />
       <h1 style={{ borderBottom: "2px solid #c56b3e", paddingBottom: 12 }}>
         Stitch reviews
       </h1>

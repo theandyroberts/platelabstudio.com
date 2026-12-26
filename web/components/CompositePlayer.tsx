@@ -37,6 +37,9 @@ export const CompositePlayer=forwardRef<CompositePlayerHandle,Props>(function Co
   // The Lab iframe is not created, and downloads nothing, until this is set.
   const [labRequested,setLabRequested]=useState(false),[labSlow,setLabSlow]=useState(false);
   const modeRef=useRef(mode),stageReadyRef=useRef(false),lastStageFrame=useRef(0);
+  // Keep the video alive while a fresh Lab iframe recovers a transient load or GPU failure.
+  const retryAvailable=useRef(true);
+  const failedFrame=useRef<HTMLIFrameElement|null>(null);
   const stageWarmup=useRef({frames:0,last:0});
   modeRef.current=mode;
   const showStage=mode==='stage'&&stageReady&&!error;
@@ -61,7 +64,19 @@ export const CompositePlayer=forwardRef<CompositePlayerHandle,Props>(function Co
   }
   function resetStage(){stageReadyRef.current=false;stageWarmup.current={frames:0,last:0};setStageReady(false);setLabSlow(false);}
   function unavailableStage(message='Lab 360 is unavailable. Showing panoramic footage.'){
-    resetStage();labByName.current=false;setStageError(message);setAuto(false);setMode('panorama');releaseExtras();
+    const frame=iframe.current;
+    if(!frame||failedFrame.current===frame)return;
+    failedFrame.current=frame;
+    resetStage();lastStageFrame.current=0;
+    if(modeRef.current==='stage'&&retryAvailable.current){
+      retryAvailable.current=false;
+      setStageAttempt(value=>value+1);
+      return;
+    }
+    // Unmount a failed iframe so late messages cannot interrupt the visitor's next view.
+    setLabRequested(false);labByName.current=false;setAuto(false);
+    if(modeRef.current==='stage'){setStageError(message);setMode('panorama');}
+    releaseExtras();
   }
   function mediaFailed(){
     pause();setReady(false);setAuto(false);resetStage();
@@ -108,11 +123,11 @@ export const CompositePlayer=forwardRef<CompositePlayerHandle,Props>(function Co
   }
   useEffect(()=>{if(mode!=='panorama')setFullFrame(false);},[mode]);
   function chooseMode(next:'panorama'|'stage'){
-    setAuto(false);
+    setAuto(false);retryAvailable.current=true;
     if(next==='stage'){
       labByName.current=true;setLabRequested(true);
       if(stageError){resetStage();setStageError('');lastStageFrame.current=0;setStageAttempt(value=>value+1);}
-    }else labByName.current=false;
+    }else{labByName.current=false;setStageError('');}
     setMode(next);
     if(next==='panorama')void startPlayback();
   }
@@ -152,7 +167,7 @@ export const CompositePlayer=forwardRef<CompositePlayerHandle,Props>(function Co
   },[]);
   useEffect(()=>{
     const receive=(event:MessageEvent)=>{
-      if(event.origin!==location.origin||event.source!==iframe.current?.contentWindow)return;
+      if(event.origin!==location.origin||!iframe.current||iframe.current===failedFrame.current||event.source!==iframe.current.contentWindow)return;
       // Readiness is acknowledged after actual renders, including after iframe loads/HMR.
       if(event.data?.type==='tpl-stage-frame'&&Number.isFinite(event.data.time)){
         const media=video.current;
@@ -192,7 +207,7 @@ export const CompositePlayer=forwardRef<CompositePlayerHandle,Props>(function Co
       const now=performance.now(),media=video.current;
       // Footage waiting on the network gives the Lab nothing new to draw; that is not a Lab fault.
       // Nor is a long task on this thread, which the Lab shares (a vehicle model being parsed).
-      if((media&&(media.seeking||media.readyState<3))||now-lastCheck>1000)lastStageFrame.current=now;
+      if((media&&(media.paused||media.seeking||media.readyState<3))||now-lastCheck>1000)lastStageFrame.current=now;
       lastCheck=now;
       if(!stageReadyRef.current){
         const waited=now-started;

@@ -1,3 +1,4 @@
+import { AdminNav } from "@/components/admin/AdminNav";
 import Link from "next/link";
 import { listTransfers } from "@platelab/shared/server";
 import { requireAdmin } from "@/lib/admin/session";
@@ -12,10 +13,9 @@ export default async function HandoffsPage() {
   const transfers = listTransfers(TRANSFERS_DIR);
   return (
     <main className="wrap" style={{ paddingTop: 48 }}>
+      <AdminNav current="handoffs" />
       <div className="section-head">
         <h2>Ingest handoffs</h2>
-        <Link className="mono dim" href="/admin/studio-controls">Studio controls</Link>
-        <Link className="mono dim" href="/admin/drafts">Draft queue →</Link>
       </div>
       {transfers.length === 0 && <div className="empty-state"><p className="mono">No transfers yet</p></div>}
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
