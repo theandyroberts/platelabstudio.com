@@ -36,14 +36,14 @@ export function SceneDetails({clip,capture}:{clip:CompositeClip;capture?:Capture
       {hdr?<span>HDR available</span>:capture?.hdr===false?<span>SDR delivery</span>:null}
       {sourcePrimaries&&<span>{sourcePrimaries}</span>}
     </div>
-    <dl className={styles.route} aria-label="GPS route statistics">
+    {clip.telemetry!=='pending'&&<dl className={styles.route} aria-label="GPS route statistics">
       <div><dt>Route length</dt><dd>{Number.isFinite(clip.summary.meters)?`${(clip.summary.meters/1000).toFixed(2)} km`:'—'}</dd></div>
       <div><dt>Avg speed</dt><dd>{speeds?`${speeds.average.toFixed(1)} km/h`:'—'}</dd></div>
       <div><dt>Min speed</dt><dd>{speeds?`${speeds.min.toFixed(1)} km/h`:'—'}</dd></div>
       <div><dt>Max speed</dt><dd>{speeds?`${speeds.max.toFixed(1)} km/h`:'—'}</dd></div>
-    </dl>
+    </dl>}
     <footer className={styles.footer}>
-      <span title="Speeds are derived from consecutive GPS fixes, not instantaneous sensor velocity.">Captured {new Date(`${clip.summary.captureDate}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+      <span title={speeds?"Speeds are derived from consecutive GPS fixes, not instantaneous sensor velocity.":undefined}>Captured {new Date(`${clip.summary.captureDate}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
       {origin&&<span>Start GPS {origin.lat.toFixed(5)}, {origin.lon.toFixed(5)}</span>}
     </footer>
   </section>;

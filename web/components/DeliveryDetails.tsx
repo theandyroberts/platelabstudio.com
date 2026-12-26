@@ -26,7 +26,7 @@ export function DeliveryDetails({ plate }: { plate: Plate }) {
         </div>
         <div className="row">
           <span>GPS / IMU telemetry files</span>
-          <span>included</span>
+          <span>{plate.imu.collected ? "included" : "availability pending"}</span>
         </div>
       </div>
       <div className="cta-stack">
