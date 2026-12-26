@@ -21,12 +21,14 @@ export function useBrowseSceneLibrary(sceneId: string, returnPath: string, onPen
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [pending, setPending] = useState(false);
-  const [open, updateOpen] = useState(true);
+  const [open, updateOpen] = useState(false);
   useEffect(() => {
-    try { updateOpen(localStorage.getItem("platelab-search-panel") !== "collapsed"); } catch { /* Storage is optional. */ }
+    if (window.matchMedia("(max-width: 760px)").matches) return;
+    try { updateOpen(localStorage.getItem("platelab-search-panel") !== "collapsed"); } catch { updateOpen(true); }
   }, []);
   const setOpen = useCallback((value: boolean) => {
     updateOpen(value);
+    if (window.matchMedia("(max-width: 760px)").matches) return;
     try { localStorage.setItem("platelab-search-panel", value ? "open" : "collapsed"); } catch { /* Storage is optional. */ }
   }, []);
   const [revision, setRevision] = useState(0);
@@ -115,6 +117,7 @@ type SceneToolsProps = {
 };
 
 export function ActiveSceneClips({ state, sceneId, pendingSku, onSceneChange, onSearchScene, onPendingSave }: SceneToolsProps) {
+  if (!state.library?.authenticated && !state.error) return null;
   const scene = state.library?.scenes.find(item => item.id === sceneId);
   const visible = state.loading ? [] : (state.library?.clips ?? []).filter(clip => clip.status !== "rejected");
   const clipCards = scene ? <>
@@ -145,6 +148,7 @@ export function ActiveSceneClips({ state, sceneId, pendingSku, onSceneChange, on
       {scene && <button className={styles.searchScene} onClick={() => onSearchScene(scene)}>Search this scene →</button>}
     </div>
     {scene && <p className={styles.sceneContext}>{scene.projectName} · {state.loading ? "Loading clips…" : `${visible.length} saved clip${visible.length === 1 ? "" : "s"}`}</p>}
+    {!state.loading && state.library?.authenticated && !state.library.scenes.length && <Link className="secondary-button" href={pendingSku ? `/projects/new?plateReturn=${encodeURIComponent("/plate/"+pendingSku+"?action=project")}` : "/projects/new"}>Create a project and scene →</Link>}
     {pendingSku && <div className={styles.pendingSave}><span>{pendingSku}</span><button className="primary-button" disabled={!scene || state.pending || state.loading} onClick={() => state.save(pendingSku)}>Save to scene</button><button aria-label="Cancel saving clip" onClick={() => onPendingSave(null)}><X size={18} /></button></div>}
     {visible.length > 0 ? <div className={styles.selectedClips} role="region" aria-label="Saved scene clips" tabIndex={0}>{clipCards}</div> : !state.loading && <p className={styles.empty}>{scene ? "Add clips from the results below to compare them for this scene." : state.library?.authenticated ? "Choose a scene, or browse the full plate library below." : <button onClick={() => state.signIn()}>Sign in to organize plates into projects and scenes →</button>}</p>}
     {state.error && <p className={styles.error} role="alert">{state.error} <button onClick={state.retry}>Retry</button></p>}
@@ -162,7 +166,7 @@ export function BrowseSceneTools({ state, sceneId, onSceneChange }: SceneToolsPr
             <summary><FolderOpen size={17} /><span>{project.name}</span></summary>
             <div className={styles.scenes}>
               {state.library!.scenes.filter(item => item.projectId === project.id).map(item => <div key={item.id} className={styles.sceneGroup}>
-                <button className={styles.sceneButton} aria-current={sceneId === item.id ? "true" : undefined} disabled={state.pending || state.loading} onClick={() => onSceneChange(item.id)}>{item.name}</button>
+                <button className={styles.sceneButton} aria-current={sceneId === item.id ? "true" : undefined} disabled={state.pending || state.loading} onClick={() => { onSceneChange(item.id); if (window.matchMedia("(max-width: 760px)").matches) state.setOpen(false); }}>{item.name}</button>
                 <div className={styles.tinyClips}>
                   {state.library!.scenePreviews.filter(clip => clip.sceneId === item.id).map(clip => <Link key={clip.id} className={styles.tinyClip} href={clip.studioHref} aria-label={`Open ${clip.sku} in Lab 360: ${clip.title}`}>
                     <span className={`${styles.tinyImage} stitch-surface`} data-stitch-status={stitchStatus(clip.stitchStatus)}>

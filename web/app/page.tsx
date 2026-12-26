@@ -6,7 +6,6 @@ import { HeroSearch } from "@/components/HeroSearch";
 import { HomeShowreel } from "@/components/HomeShowreel";
 import { PlateCard } from "@/components/PlateCard";
 import { ComingSoon } from "@/components/ComingSoon";
-import { PER_MINUTE_USD, formatUsd } from "@platelab/shared";
 import { hostnameFromHost, isComingSoonHostname } from "@/lib/siteHosts";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +40,7 @@ export default async function HomePage() {
           <p className="sub">
             Full-dome driving environments captured on the Spheris 9-camera
             array — six-camera horizontal ring, three-camera sky tier, RTK GPS
-            and fused IMU on every take. Pro-stitched, metadata-rich, ready for
-            your volume.
+            and fused IMU on every take. Preview camera angles in Lab 360 and choose the frames you need.
           </p>
           <div className="hero-actions">
             <Link href="/projects/new" className="primary-button">
@@ -54,8 +52,8 @@ export default async function HomePage() {
           </div>
           <div className="hero-meta">
             <div>
-              <strong>{formatUsd(PER_MINUTE_USD)}/min</strong>
-              <span className="mono dimmer">Pro stitched · licensed</span>
+              <strong>360°</strong>
+              <span className="mono dimmer">Panoramic coverage</span>
             </div>
             <div>
               <strong>3840×1920</strong>
@@ -129,8 +127,8 @@ export default async function HomePage() {
         </div>
         <div className="props">
           <div className="prop">
-            <span className="big accent">{formatUsd(PER_MINUTE_USD)}</span>
-            <h3>Per minute, pro stitched</h3>
+            <span className="big accent">360 × 180</span>
+            <h3>Finished for your production</h3>
             <p>
               Every plate ships as a seam-refined 360×180 equirect master —
               optical-flow stitched, color-managed Log3G10/RWG, with per-camera

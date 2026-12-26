@@ -36,7 +36,7 @@ export function HeroSearch() {
         className="hero-search-input"
         type="search"
         autoComplete="off"
-        placeholder="Try “Mateo St”, “night rain”, or “freeway underpass”…"
+        placeholder="Try “Sixth Street”, “downtown at dusk” or “tunnel”…"
         value={q}
         aria-label="Search plates"
         onFocus={() => handoff(q)}

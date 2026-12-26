@@ -3,16 +3,14 @@ import "server-only";
 import {
   catalogSchema,
   plateSchema,
-  type Catalog,
-  type Plate,
 } from "@platelab/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { withCatalogPreview } from "@/lib/catalogPreview";
+import { withCatalogPreview, type CatalogPlate as Plate } from "@/lib/catalogPreview";
 
 export async function getCatalog(options?: {
   includeDrafts?: boolean;
-}): Promise<Catalog> {
+}) {
   const supabase = options?.includeDrafts
     ? createAdminClient()
     : await createClient();
@@ -29,12 +27,11 @@ export async function getCatalog(options?: {
       row.updated_at && row.updated_at > latest ? row.updated_at : latest,
     "",
   );
-  return catalogSchema.parse({
+  const catalog = catalogSchema.parse({
     generatedAt,
-    plates: (data ?? []).map((row) =>
-      withCatalogPreview(plateSchema.parse(row.source_metadata)),
-    ),
+    plates: (data ?? []).map(row => row.source_metadata),
   });
+  return { generatedAt, plates: catalog.plates.map(withCatalogPreview) };
 }
 
 export async function getLivePlates(): Promise<Plate[]> {

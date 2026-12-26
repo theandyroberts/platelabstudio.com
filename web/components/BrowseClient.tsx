@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MagnifyingGlass, SlidersHorizontal } from "@phosphor-icons/react";
-import type { Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import { PlateCard } from "./PlateCard";
 import {
   availableBrowseFacets,
@@ -57,6 +57,7 @@ function FacetGroup({
           <button
             key={opt}
             className="filter-chip"
+            aria-pressed={value === opt}
             data-on={value === opt}
             onClick={() => onChange(value === opt ? null : opt)}
           >
@@ -87,7 +88,8 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filters = useMemo(() => browseFiltersFromParams(params), [params]);
+  const filterKey = searchParamsForFilters(browseFiltersFromParams(params)).toString();
+  const filters = useMemo(() => browseFiltersFromParams(new URLSearchParams(filterKey)), [filterKey]);
   const sort = browseSortFromParams(params);
   const page = browsePageFromParams(params);
   const sceneId = params.get("scene") || "";
@@ -97,7 +99,10 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
     if (params.get("details") === "1") next.set("details", "1");
     window.history.replaceState(null, "", `/browse${next.size ? `?${next}` : ""}`);
   };
-  const setPage = (nextPage: number) => replaceParams(sceneBrowseParams(browseParams({ filters, sort, page: nextPage }), sceneId, pendingSku));
+  const setPage = (nextPage: number) => {
+    replaceParams(sceneBrowseParams(browseParams({ filters, sort, page: nextPage }), sceneId, pendingSku));
+    searchRef.current?.scrollIntoView({ block: "start" });
+  };
   const setSort = (nextSort: BrowseSort) => replaceParams(sceneBrowseParams(browseParams({ filters, sort: nextSort }), sceneId, pendingSku));
   const setSceneId = (id: string) => {
     try { if (id) sessionStorage.setItem("platelab-search-scene", id); else sessionStorage.removeItem("platelab-search-scene"); } catch { /* Storage is optional. */ }
@@ -120,7 +125,7 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
   }, [sceneId, sceneLibrary.library]);
   const [results, setResults] = useState(plates);
   const [searching, setSearching] = useState(false);
-  const [semantic, setSemantic] = useState(false);
+
   const [degraded, setDegraded] = useState<{
     message: string;
     retryable: boolean;
@@ -144,7 +149,7 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
   useEffect(() => {
     if (!active) {
       setResults(plates);
-      setSemantic(false);
+
       setDegraded(null);
       setSearching(false);
       return;
@@ -167,12 +172,12 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
         };
         if (abortController.signal.aborted) return;
         setResults(body.plates);
-        setSemantic(body.semantic);
+
         setDegraded(
           body.degraded
             ? {
                 message:
-                  "Semantic matching is temporarily unavailable. Results use exact words and metadata filters.",
+                  "Showing matches from keywords and filters.",
                 retryable: false,
               }
             : null,
@@ -180,13 +185,13 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
       } catch (error) {
         if (!abortController.signal.aborted) {
           console.warn(error);
-          setSemantic(false);
+
           setDegraded({
             message:
-              "Live search is temporarily unavailable. The catalog remains visible; try again in a moment.",
+              "We couldn’t update your results. Try again or clear your search.",
             retryable: true,
           });
-          setResults(plates);
+          setResults([]);
         }
       } finally {
         if (!abortController.signal.aborted) setSearching(false);
@@ -245,14 +250,14 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
   };
 
   return (
-    <div className={styles.browseShell} data-panel-open={sceneLibrary.open}>
-      <BrowseSceneTools state={sceneLibrary} sceneId={sceneId} pendingSku={pendingSku}
+    <div className={styles.browseShell} data-panel-open={sceneLibrary.open && !!sceneLibrary.library?.authenticated}>
+      {sceneLibrary.library?.authenticated ? <BrowseSceneTools state={sceneLibrary} sceneId={sceneId} pendingSku={pendingSku}
         onSceneChange={setSceneId} onPendingSave={setPendingSku}
         onSearchScene={scene => {
           const next = new URLSearchParams({ q: params.get("details") === "1" ? scene.name : scene.brief || scene.name, scene: scene.id });
           if (pendingSku) next.set("save", pendingSku);
           replaceParams(next);
-        }} />
+        }} /> : <div />}
     <div className={styles.contentFrame}>
     <div className={styles.workspace}>
       <h1 className="sr-only">Search plates</h1>
@@ -269,7 +274,8 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
         <input
           ref={searchRef}
           className="search-input"
-          placeholder="Describe the footage you need..."
+          type="search"
+          placeholder="Search by location, description or plate number"
           value={filters.q}
           onChange={(e) => set({ q: e.target.value })}
           aria-label="Search plates"
@@ -315,6 +321,7 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
             <div className="filter-options">
               <button
                 className="filter-chip"
+                aria-pressed={filters.imuOnly}
                 data-on={filters.imuOnly}
                 onClick={() => set({ imuOnly: !filters.imuOnly })}
               >
@@ -348,7 +355,7 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
                 : ""}
               {sortedResults.length} plate{sortedResults.length === 1 ? "" : "s"}
               {active ? " · filtered" : ""}
-              {semantic ? " · semantic" : ""}
+
             </span>
             <span className="sr-only" aria-live="polite">
               {searching
@@ -477,14 +484,14 @@ export function BrowseClient({ plates }: { plates: Plate[] }) {
               </nav>
             )}
           </div>
-        ) : (
+        ) : searching || degraded?.retryable ? null : (
           <div className="empty-state" role="status">
-            <p className="mono">No plates match</p>
+            <p className="mono">No plates match{filters.q ? ` “${filters.q}”` : ""}</p>
             <p style={{ marginTop: 10 }}>
-              Try fewer words or remove a filter. The Plate Lab can also plan a
-              route when the catalog does not yet cover the shot.
+              Try a shorter description, the last digits of a plate number, or fewer filters.
             </p>
             <div className={styles.emptyActions}>
+              {facets.shotType.map(shot => <button key={shot} className="secondary-button" onClick={() => replaceParams(sceneBrowseParams(new URLSearchParams({ shotType: shot }),sceneId,pendingSku))}>{shot.charAt(0).toUpperCase()+shot.slice(1)}</button>)}
               <button className="secondary-button" onClick={clearAll}>
                 Clear search and filters
               </button>

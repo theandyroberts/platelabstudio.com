@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {LICENSE_TITLE,LICENSE_NOTICE,LICENSE_VERSION,LICENSE_SECTIONS,FULFILLMENT_STEPS} from './license';
 import type {SubmittedOrder} from './types';
-import {money,rangeLabel} from './format';
+import {rangeLabel} from './format';
 import {describeStage,UPPER_LABELS,stageAssignmentLabel,DEFERRED_STAGE_WARNING} from './schema';
 async function document(title:string,subtitle:string){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle(title);pdf.setAuthor('Plate Lab Studio');
@@ -25,11 +25,10 @@ async function document(title:string,subtitle:string){
 }
 export async function licensePdf(){const doc=await document(LICENSE_TITLE,`${LICENSE_VERSION} | Prepared for discussion with counsel`);doc.paragraph(LICENSE_NOTICE,11);for(const s of LICENSE_SECTIONS){doc.heading(s.title);doc.paragraph(s.text);}doc.heading('Research and drafting note');doc.paragraph('Original proposed terms informed by the licensing structures published by Pond5 (https://www.pond5.com/legal/license) and Getty Images (https://www.gettyimages.co.uk/eula), reviewed November 18, 2026. Neither provider endorses this draft. Commercial choices remain proposals for Plate Lab and its lawyers.');return doc.save();}
 export async function invoicePdf(order:SubmittedOrder){
- const doc=await document('Preliminary invoice',`${order.reference} | ${new Date(order.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}`);
- doc.paragraph('PRO FORMA — PRICING SUBJECT TO CONFIRMATION',11);doc.paragraph('Not a final tax invoice or payment request. No payment has been collected. Final scope, licensing, seller legal identity, taxes and payment terms will be confirmed before work starts.');
+ const doc=await document('Order summary',`${order.reference} | ${new Date(order.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}`);
+ doc.paragraph('SUBMITTED FOR REVIEW',11);doc.paragraph('We’ll review your footage and stage requirements before issuing a proposal and final invoice. No payment has been collected.');
  const c=order.details.contact;doc.heading('Prepared for');doc.paragraph([c.company,c.name,c.address1,c.address2,`${c.city}${c.region?`, ${c.region}`:''} ${c.postalCode}`,c.country,c.email,c.phone].filter(Boolean).join('\n'));
- doc.heading('Selected footage');for(const item of order.items){doc.paragraph(`${item.sku} | ${money(item.estimateUsd)}`,11);doc.paragraph(`${item.title}\n${item.projectName} / ${item.sceneName}\n${rangeLabel(item)}`,10);}
- doc.heading(`Estimated footage subtotal: ${money(order.estimate_usd)} USD`);doc.paragraph('Stage customization and applicable taxes: to be confirmed. Amount payable now: none. Final pricing may change after scope and availability review.');
+ doc.heading('Selected footage');for(const item of order.items){doc.paragraph(item.sku,11);doc.paragraph(`${item.title}\n${item.projectName} / ${item.sceneName}\n${rangeLabel(item)}`,10);}
  doc.heading('Stage customization');for(const stage of order.details.stages){doc.paragraph(`${stageAssignmentLabel(stage,order.items)}\n${describeStage(stage)}\n${stage.mode==='later'?DEFERRED_STAGE_WARNING:`Upper display: ${UPPER_LABELS[stage.upper]}`}${stage.upperNotes?` — ${stage.upperNotes}`:''}${stage.notes?`\n${stage.notes}`:''}`);}
  const d=order.details.delivery;doc.heading('Production & delivery brief');doc.paragraph([`Intended use: ${d.purpose}`,`Requested delivery: ${d.neededBy||'To be confirmed'}`,`Format: ${d.format||'To be confirmed'}`,`Color: ${d.color||'To be confirmed'}`,d.notes].filter(Boolean).join('\n'));
  doc.heading('What happens next');for(const s of FULFILLMENT_STEPS.slice(1))doc.paragraph(`${s.title}: ${s.text}`);

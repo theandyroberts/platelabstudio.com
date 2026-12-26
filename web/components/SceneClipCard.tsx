@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { stitchStatus, type Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
+import { stitchStatus } from "@platelab/shared";
 import { publicMediaUrl } from "@/lib/publicMediaUrl";
 import { StitchStatus } from "./StitchStatus";
 import styles from "./SceneClipWorkspace.module.css";

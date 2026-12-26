@@ -64,7 +64,7 @@ export function PlateActions({sku,resumeAction=true}:{sku:string;resumeAction?:b
       <button className="primary-button" onClick={()=>open('order')} aria-haspopup="dialog">Add to Order</button>
       <button className="secondary-button" onClick={()=>open('project')} aria-haspopup="dialog">Add to Project</button>
     </div>
-    {success&&<p className={styles.feedback} role="status">{success.action==='order'?'Added to order':'Saved to project'} · {success.scene.projectName} / {success.scene.name}.{' '}<Link href={`/projects/${success.scene.projectId}/scenes/${success.scene.id}/clips${success.action==='order'?'?tab=order':''}`}>{success.action==='order'?'View order':'View scene'}</Link></p>}
+    {success&&<p className={styles.feedback} role="status">{success.action==='order'?'Added to order':'Saved to project'} · {success.scene.projectName} / {success.scene.name}.{' '}<Link href={success.action==='order'?'/order':`/projects/${success.scene.projectId}/scenes/${success.scene.id}/clips`}>{success.action==='order'?'View order':'View scene'}</Link></p>}
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={headingId} onCancel={event=>{event.preventDefault();close();}} onClose={()=>{if(!pending)setAction(null);}} onClick={event=>{if(event.target===dialog.current)close();}}>
       <div className={styles.content}>
         <header><h2 id={headingId}>{actionName}</h2><button autoFocus aria-label="Close plate actions" disabled={pending} onClick={close}>×</button></header>

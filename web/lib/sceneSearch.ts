@@ -1,4 +1,4 @@
-import type { Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import type { SceneClipStatus } from "./sceneClipWorkspace";
 
 export const SCENE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

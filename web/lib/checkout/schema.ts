@@ -16,7 +16,7 @@ export const stageSchema = z.object({
 export const contactSchema=z.object({name:text(),company:text(),email:z.string().trim().email().max(254),phone:optional(60),address1:text(200),address2:optional(200),city:text(),region:optional(100),postalCode:optional(40),country:text(100)});
 export const checkoutSchema=z.object({
   submissionKey:z.string().uuid(),
-  items:z.array(z.object({id:z.string().uuid(),version:z.number().int().positive(),estimateUsd:z.number().nonnegative().nullable()})).min(1).max(100),
+  items:z.array(z.object({id:z.string().uuid(),version:z.number().int().positive()})).min(1).max(100),
   contact:contactSchema,
   stages:z.array(stageSchema).min(1).max(100),
   delivery:z.object({purpose:text(300),neededBy:optional(10).refine(v=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v), 'Enter a valid date.'),format:optional(120),color:optional(120),notes:optional(2000)}),

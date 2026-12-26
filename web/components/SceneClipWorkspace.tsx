@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import { applySceneClipChanges, isChosenClip, type SceneClipStatus } from "@/lib/sceneClipWorkspace";
 import { SceneClipCard } from "./SceneClipCard";
 import styles from "./SceneClipWorkspace.module.css";

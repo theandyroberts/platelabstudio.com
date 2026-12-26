@@ -24,6 +24,7 @@ export async function createQueryEmbedding(
         dimensions: 1536,
         encoding_format: "float",
       }),
+      signal: AbortSignal.timeout(3000),
       cache: "no-store",
     });
     const body = (await response.json()) as {

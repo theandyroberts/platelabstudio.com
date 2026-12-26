@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { login } from "./actions";
 import { siteTitle } from "@/lib/siteTitle";
 
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: { searchParams: Promise<{ error?: string }> }) {
+  if (!process.env.ADMIN_PASSWORD) redirect("/login?next=%2Fadmin");
   const { error } = await searchParams;
   return (
     <main className="wrap" style={{ maxWidth: 420, paddingTop: 96 }}>

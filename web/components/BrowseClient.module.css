@@ -4,6 +4,7 @@
 }
 
 .toolbar {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -161,6 +162,7 @@
 }
 
 .emptyActions {
+  flex-wrap: wrap;
   display: flex;
   justify-content: center;
   gap: 10px;
@@ -193,7 +195,7 @@
 }
 .workspace input::placeholder { color: #626159; opacity: 1; }
 .searchBar { display: flex; gap: 16px; align-items: center; margin: 12px 0; }
-.searchBar input { min-width: 0; flex: 1; font-size: 17px; }
+.searchBar input { scroll-margin-top: 92px; min-width: 0; flex: 1; font-size: 17px; }
 .searchBar > button { flex: none; gap: 8px; }
 .searchLayout { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
 .filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 32px; padding: 24px; border: 1px solid var(--hairline-strong); background: var(--ink-3); }

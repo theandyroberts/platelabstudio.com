@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import { stitchStatus, GRID_ORDER, CAMERA_POSITIONS } from "@platelab/shared";
 import { StitchStatus } from "./StitchStatus";
 import { publicMediaUrl } from "@/lib/publicMediaUrl";

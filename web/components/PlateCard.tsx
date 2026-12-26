@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { Plate } from "@platelab/shared";
-import { stitchStatus, formatUsd } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
+import { stitchStatus } from "@platelab/shared";
 import { publicMediaUrl } from "@/lib/publicMediaUrl";
 import { cardPreviewUrl } from "@/lib/browserPreview";
 import { StitchStatus } from "./StitchStatus";
 import { buildStudioHref } from "@/lib/studioHref";
 
 function formatDuration(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = Math.round(sec % 60);
+  const m = Math.floor(Math.round(sec) / 60);
+  const s = Math.round(sec) % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
@@ -121,7 +121,6 @@ export function PlateCard({
           <span className="mono dimmer">
             {plate.location.city}, {plate.location.region}
           </span>
-          <span className="mono accent">{formatUsd(plate.pricing.totalUsd)}</span>
         </div>
 
       </div>
@@ -135,9 +134,9 @@ export function PlateCard({
             Lab preview pending
           </span>
         )}
-        <button type="button" className="plate-card-project mono" data-added={added} disabled={!onAdd || added || saving} onClick={onAdd}>
+        {!onAdd ? <Link className="plate-card-project mono" href={detailHref + (browseReturnPath ? "&" : "?") + "action=project"}>Add to project <span aria-hidden="true">+</span></Link> : <button type="button" className="plate-card-project mono" data-added={added} disabled={added || saving} onClick={onAdd}>
           {added ? "Added to scene" : "Add to project"} <span aria-hidden="true">{added ? "✓" : "+"}</span>
-        </button>
+        </button>}
       </div>
     </article>
   );

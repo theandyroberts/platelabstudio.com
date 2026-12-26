@@ -1,4 +1,5 @@
-import type { Plate, Gps } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
+import type { Gps } from "@platelab/shared";
 
 const MAP_W = 320;
 const MAP_H = 190;

@@ -20,7 +20,7 @@ export async function POST(request:Request){
  if(priorError)throw Error('Unable to check prior submission');
  if(prior){after(()=>sendOrderEmail(prior.id));return NextResponse.json({id:prior.id});}
  const {items}=await readOrder(db);
- if(items.length!==input.items.length||items.some(item=>!input.items.some(expected=>expected.id===item.id&&expected.version===item.version&&expected.estimateUsd===item.estimateUsd)))return NextResponse.json({error:'Your order or estimate changed. Return to order details and review it again.'},{status:409});
+ if(items.length!==input.items.length||items.some(item=>!input.items.some(expected=>expected.id===item.id&&expected.version===item.version)))return NextResponse.json({error:'Your order changed. Return to order details and review it again.'},{status:409});
  const {contact,delivery,acknowledgment}=input;
  let stages;try{stages=resolveCertifiedStages(input.stages,input.stages.some(s=>s.mode==='certified')?await readCertifiedStages(db):[]);}catch(error){return NextResponse.json({error:error instanceof Error?error.message:'Please review stage selections.'},{status:409});}
  const {data:id,error}=await admin.rpc('submit_plate_order',{actor:user.id,request_key:input.submissionKey,order_details:{contact,stages,delivery,acknowledgment} as Json,order_items:items as unknown as Json,recipient:user.email});

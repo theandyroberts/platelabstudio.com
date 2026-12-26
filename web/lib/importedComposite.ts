@@ -1,7 +1,7 @@
 import 'server-only';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { Plate } from '@platelab/shared';
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import type { CompositeClip } from '@/components/CompositeDetail';
 
 /** Load the immutable, approved snapshot associated with this catalog release. */

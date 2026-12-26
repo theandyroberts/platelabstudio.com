@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { plateSchema, type Json } from "@platelab/shared";
+import { serialDigits, relevantMatches } from "@/lib/searchRelevance";
 import { createQueryEmbedding } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import { withCatalogPreview } from "@/lib/catalogPreview";
@@ -24,10 +25,11 @@ export async function GET(request: Request) {
   const tag = params.get("tag")?.trim();
   if (tag) filters.tags = [tag];
 
-  const queryEmbedding = await createQueryEmbedding(query);
+  const digits = serialDigits(query);
+  const queryEmbedding = digits ? undefined : await createQueryEmbedding(query);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("search_stock_clips", {
-    query_text: query || undefined,
+    query_text: digits ? undefined : query || undefined,
     query_embedding: queryEmbedding,
     filters,
     match_count: 100,
@@ -41,10 +43,10 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
-    plates: (data ?? []).map((row) =>
+    plates: relevantMatches(data ?? [], query).map((row) =>
       withCatalogPreview(plateSchema.parse(row.source_metadata)),
     ),
     semantic: Boolean(queryEmbedding),
-    degraded: Boolean(query && !queryEmbedding),
+    degraded: Boolean(query && !digits && !queryEmbedding),
   });
 }

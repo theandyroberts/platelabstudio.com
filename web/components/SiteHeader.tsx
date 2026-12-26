@@ -3,6 +3,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { accountDisplayName } from "@/lib/auth/displayName";
 import { createClient } from "@/lib/supabase/server";
 import { OrderHeaderLink } from "./OrderHeaderLink";
+import { hasAdminRole } from "@/lib/auth/roles";
 import { Logo } from "./Logo";
 
 export async function SiteHeader() {
@@ -11,11 +12,12 @@ export async function SiteHeader() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  let admin = false;
   let profileName: string | null = null;
   let projectCount: number | null = null;
 
   if (user) {
-    const [{ data: profile }, { count }] = await Promise.all([
+    const [{ data: profile }, { count }, {data: staff}] = await Promise.all([
       supabase
         .from("profiles")
         .select("display_name")
@@ -25,8 +27,10 @@ export async function SiteHeader() {
         .from("projects")
         .select("id", { count: "exact", head: true })
         .eq("status", "active"),
+      supabase.from("staff_users").select("role").eq("user_id", user.id).maybeSingle(),
     ]);
 
+    admin = hasAdminRole(staff?.role);
     profileName = profile?.display_name ?? null;
     projectCount = count;
   }
@@ -43,7 +47,7 @@ export async function SiteHeader() {
       <div className="wrap">
         <Logo />
         <nav className="site-nav" aria-label="Primary navigation">
-          <Link className="site-nav-secondary" href="/browse">
+          <Link className="site-search-link" href="/browse">
             Search plates
           </Link>
           <Link className="site-nav-secondary" href="/browse?stage=led-volume">
@@ -52,6 +56,7 @@ export async function SiteHeader() {
           <Link className="projects-link" href="/projects">
             Projects{projectCount !== null ? ` (${projectCount})` : ""}
           </Link>
+          {admin && <Link href="/admin">Admin</Link>}
           {user && <OrderHeaderLink />}
           {user && displayName ? (
             <div className="site-account" aria-label={`Signed in as ${displayName}`}>

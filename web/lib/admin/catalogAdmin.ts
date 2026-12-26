@@ -10,6 +10,7 @@ export async function publishDraft(sku: string): Promise<void> {
     .from("stock_clips")
     .select("id, source_metadata, version")
     .eq("sku", sku)
+    .eq("status", "draft")
     .maybeSingle();
   if (loadError) throw new Error(loadError.message);
   if (!row) throw new Error(`unknown SKU: ${sku}`);
@@ -23,7 +24,8 @@ export async function publishDraft(sku: string): Promise<void> {
       version: row.version + 1,
     })
     .eq("id", row.id)
-    .eq("version", row.version);
+    .eq("status", "draft")
+    .eq("version", row.version).select("id").single();
   if (updateError) throw new Error(updateError.message);
 
   const { error: auditError } = await supabase.from("audit_events").insert({
@@ -45,6 +47,7 @@ export async function rejectDraft(
     .from("stock_clips")
     .select("id")
     .eq("sku", sku)
+    .eq("status", "draft")
     .maybeSingle();
   if (loadError) throw new Error(loadError.message);
   if (!row) throw new Error(`unknown SKU: ${sku}`);
@@ -60,6 +63,7 @@ export async function rejectDraft(
   const { error: deleteError } = await supabase
     .from("stock_clips")
     .delete()
-    .eq("id", row.id);
+    .eq("id", row.id)
+    .eq("status", "draft").select("id").single();
   if (deleteError) throw new Error(deleteError.message);
 }

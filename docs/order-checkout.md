@@ -2,7 +2,7 @@
 
 Routes: `/order` → `/order/checkout` → `/order/[orderId]`.
 
-This flow submits a request for confirmation. It does not charge a card, execute the discussion-draft license, or start rendering. The approved licensing, invoicing and fulfillment steps remain staff-operated. Only the first fulfillment milestone is shown as completed.
+This flow submits a request for confirmation. The website, confirmation email and attached order summary omit amounts. The server calculates estimates internally and staff send the final proposal and invoice separately. It does not charge a card, execute the discussion-draft license, or start rendering. The approved licensing, invoicing and fulfillment steps remain staff-operated. Only the first fulfillment milestone is shown as completed.
 
 ## Deploy
 
@@ -13,7 +13,7 @@ This flow submits a request for confirmation. It does not charge a card, execute
 
 ## Data and access
 
-`plate_orders` holds an immutable submitted snapshot, including contact, clip-to-stage assignments, delivery intent, plate source ranges, estimated pricing, and the reviewed license version. Customers can read only their own submissions. The server-only submission function verifies scene edit access, locks scenes and clips, rechecks versions/ranges/pricing and clears only submitted order memberships. Scene associations and chosen status remain intact. Repeated requests with the same user/submission key return the same order.
+`plate_orders` holds an immutable submitted snapshot, including contact, clip-to-stage assignments, delivery intent, plate source ranges, internal estimates, and the reviewed license version. Customers can read only their own submissions. The server-only submission function verifies scene edit access, locks scenes and clips, rechecks versions/ranges/pricing and clears only submitted order memberships. Scene associations and chosen status remain intact. Repeated requests with the same user/submission key return the same order.
 
 Confirmation goes to the authenticated account email. The supplied billing email is saved separately. No new mailing list or marketing subscription is created. Failed email never invalidates the order. Invoice download requires the owning user's session; client responses are not publicly cached.
 
@@ -33,7 +33,7 @@ Web tests cover required fields, stage alternatives, duplicate clip assignment r
 
 Checkout now progresses through Contact & billing → Stage identification → Review & submit. Back navigation between those steps preserves entered values during the visit. Stages are assigned to scene-clip IDs, not projects: clips in the same project may use different stages, and several clips can share a stage. Every order item must be assigned exactly once. Historical orders with project-level stage briefs remain readable.
 
-“Stage information later” is a valid assignment. Its saved mode is `later`, and the delivery warning appears in checkout, the confirmation, email and preliminary invoice. Do not prepare footage for those items until the customer supplies a confirmed target stage and output specification. The existing contact route on the order confirmation is available for supplying updates to the team.
+“Stage information later” is a valid assignment. Its saved mode is `later`, and the delivery warning appears in checkout, the confirmation, email and order summary. Do not prepare footage for those items until the customer supplies a confirmed target stage and output specification. The existing contact route on the order confirmation is available for supplying updates to the team.
 
 ### Certified stage catalog
 

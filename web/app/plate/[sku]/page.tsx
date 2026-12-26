@@ -12,7 +12,7 @@ import {
 import { SyncedPlayer } from "@/components/SyncedPlayer";
 import { GpsPanel } from "@/components/GpsPanel";
 import { PlateActions } from "@/components/PlateActions";
-import { PriceBlock } from "@/components/PriceBlock";
+import { DeliveryDetails } from "@/components/DeliveryDetails";
 import { PlateCard } from "@/components/PlateCard";
 import { publicMediaUrl } from "@/lib/publicMediaUrl";
 import { buildStudioHref } from "@/lib/studioHref";
@@ -57,7 +57,7 @@ export default async function PlatePage({
     // Array reference: docs/specs/2026-06-10-platelab-design.md.
     // Imported snapshots do not verify per-clip camera settings.
     // 16K+ is the requested Spheris XL catalog value, not a measured preview size.
-    return <><CompositeDetail captureDetails={{array:plate.rig.replace(/ · imported composite$/,''),...(plate.rig.startsWith('Spheris XL')?{arrayReference:true,maxResolution:'16K+',camera:'9 × RED KOMODO 6K',recording:'RED RAW'}:{})}} sku={plate.sku} stitchStatus={plate.stitchStatus} clip={clip} catalogMode browseHref={browseReturnPath}/><section className="wrap" style={{paddingBottom:64}}><PriceBlock plate={plate} browseReturnPath={browseReturnPath}/></section></>;
+    return <><CompositeDetail captureDetails={{array:plate.rig.replace(/ · imported composite$/,''),...(plate.rig.startsWith('Spheris XL')?{arrayReference:true,maxResolution:'16K+',camera:'9 × RED KOMODO 6K',recording:'RED RAW'}:{})}} sku={plate.sku} stitchStatus={plate.stitchStatus} clip={clip} catalogMode browseHref={browseReturnPath}/><section className="wrap" style={{paddingBottom:64}}><DeliveryDetails plate={plate}/></section></>;
   }
 
   const related = (await getLivePlates())
@@ -211,7 +211,7 @@ export default async function PlatePage({
         </div>
 
         <div className="side-stack">
-          <PriceBlock plate={plate} browseReturnPath={browseReturnPath} />
+          <DeliveryDetails plate={plate} />
           {plate.gps && <GpsPanel gps={plate.gps} plate={plate} />}
         </div>
       </div>

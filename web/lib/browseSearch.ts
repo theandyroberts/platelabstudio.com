@@ -1,4 +1,4 @@
-import type { Plate } from "@platelab/shared";
+import type { CatalogPlate as Plate } from "@/lib/catalogPreview";
 import {
   SHOT_TYPES,
   TIMES_OF_DAY,
