@@ -16,9 +16,10 @@ async function document(title:string,subtitle:string){
  function paragraph(text:string,size=10,color=rgb(.18,.21,.17),space=9){
   const max=524;const lines:string[]=[];
   for(const section of text.split('\n')){let line='';for(const word of section.split(/\s+/)){const next=line?`${line} ${word}`:word;if(font.widthOfTextAtSize(next,size)<=max)line=next;else{if(line)lines.push(line);line='';for(const char of word){if(font.widthOfTextAtSize(line+char,size)>max){lines.push(line);line='';}line+=char;}}}lines.push(line);}
+  if(lines.length <= 10 && y - (lines.length - 1) * size * 1.5 < 64)newPage();
   for(const line of lines){if(y<64)newPage();page.drawText(line,{x:44,y,size,font,color});y-=size*1.5;}y-=space;
  }
- function heading(text:string){if(y<115)newPage();paragraph(text,13,rgb(.39,.23,.14),5);}
+ function heading(text:string,minimumY=115){if(y<minimumY)newPage();paragraph(text,13,rgb(.39,.23,.14),5);}
  paragraph(title,23);paragraph(subtitle,10,rgb(.43,.46,.40),18);
  async function save(){pdf.getPages().forEach((p,i)=>{p.drawLine({start:{x:44,y:45},end:{x:568,y:45},thickness:.5,color:rgb(.75,.77,.71)});p.drawText(`Plate Lab Studio | ${i+1} / ${pdf.getPageCount()}`,{x:44,y:28,size:8,font,color:rgb(.45,.48,.42)});});return pdf.save();}
  return {paragraph,heading,save};
@@ -31,7 +32,7 @@ export async function invoicePdf(order:SubmittedOrder){
  doc.heading('Selected footage');for(const item of order.items){doc.paragraph(item.sku,11);doc.paragraph(`${item.title}\n${item.projectName} / ${item.sceneName}\n${rangeLabel(item)}`,10);}
  doc.heading('Stage customization');for(const stage of order.details.stages){doc.paragraph(`${stageAssignmentLabel(stage,order.items)}\n${describeStage(stage)}\n${stage.mode==='later'?DEFERRED_STAGE_WARNING:`Upper display: ${UPPER_LABELS[stage.upper]}`}${stage.upperNotes?` — ${stage.upperNotes}`:''}${stage.notes?`\n${stage.notes}`:''}`);}
  const d=order.details.delivery;doc.heading('Production & delivery brief');doc.paragraph([`Intended use: ${d.purpose}`,`Requested delivery: ${d.neededBy||'To be confirmed'}`,`Format: ${d.format||'To be confirmed'}`,`Color: ${d.color||'To be confirmed'}`,d.notes].filter(Boolean).join('\n'));
- doc.heading('What happens next');for(const s of FULFILLMENT_STEPS.slice(1))doc.paragraph(`${s.title}: ${s.text}`);
+ doc.heading('What happens next',235);for(const s of FULFILLMENT_STEPS.slice(1))doc.paragraph(`${s.title}: ${s.text}`);
  doc.heading('License status');doc.paragraph(`${order.license_version}. Discussion draft only, not an executed license. Submission records acknowledgment of the review process; approved terms must be accepted before production use.`);
  return doc.save();
 }

@@ -14,8 +14,10 @@
   --orange: #c56b3e;
   --orange-soft: rgba(197, 107, 62, 0.14);
   --grey: #8a8780;
+  --font-hanken: "Hanken Grotesk Variable";
+  --font-plex-mono: "IBM Plex Mono";
   --font-grotesk: var(--font-hanken), "Hanken Grotesk", sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", monospace;
+  --font-mono: var(--font-plex-mono), monospace;
   --max: 1320px;
 }
 

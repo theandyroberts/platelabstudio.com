@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import { Logo } from "@/components/Logo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { siteTitle } from "@/lib/siteTitle";
 import { hostnameFromHost, isComingSoonHostname } from "@/lib/siteHosts";
 import "./globals.css";
 import "../../shared/stitch-status.css";
-
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-hanken",
-  weight: ["400", "500", "600", "700"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-plex-mono",
-  weight: ["400", "500", "600"],
-});
 
 export const metadata: Metadata = {
   title: siteTitle("The Plate Lab — 360×180 Environments"),
@@ -35,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const localComposite = process.env.PLATELAB_COMPOSITE_REVIEW === "1" && ["127.0.0.1", "localhost", "[::1]"].includes(hostname);
 
   return (
-    <html lang="en" className={`${hanken.variable} ${plexMono.variable}`}>
+    <html lang="en">
       <body className={isComingSoon ? "coming-soon-host" : undefined}>
         {!isComingSoon && (localComposite ? <header className="site-header"><div className="wrap"><Logo href="/review" /><nav className="site-nav"><a href="/review" className="mono" style={{fontSize:11}}>LOCAL COLLECTION</a><span className="mono dimmer" style={{fontSize:10}}>COMPOSITE INGEST PILOT</span></nav></div></header> : <SiteHeader />)}
         {children}
