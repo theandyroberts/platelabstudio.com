@@ -24,7 +24,7 @@
 .tinyImage img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .tinyClip strong { display: block; font: 12px var(--font-mono); font-weight: 600; margin-bottom: 3px; }
 .tinyTitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; }
-.activeWorkspace { margin: 10px 0 24px; }
+.activeWorkspace { margin: 10px 0 24px 12px; }
 .activeHeading { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 .sceneSelector { display: flex; gap: 14px; align-items: baseline; min-width: 0; flex: 1; }
 .sceneSelector > span { flex: none; font-size: 18px; font-weight: 600; color: #4b5048; }
