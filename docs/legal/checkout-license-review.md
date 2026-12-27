@@ -1,36 +1,27 @@
-# Plate Lab Studio — license review brief
+# Plate Lab license review · December 27, 2026
 
-Prepared November 18, 2026. **Discussion draft; not approved legal terms.**
+**Internal decision brief.** Review the [license on staging](https://staging.platelabstudio.com/license) or its [three-page PDF](https://staging.platelabstudio.com/api/license). The site presents customer-facing terms. Publication on staging does not indicate legal approval.
 
-The application’s versioned draft is in `web/lib/checkout/license.ts`. Customers can read it at `/license` and download it at `/api/license`. The accompanying PDF reproduces that draft. Checkout acknowledges the review process; it does not execute the draft or collect payment.
+## What changed
 
-## Proposed commercial structure
+The November text left the scope of series use, defect remedies, cancellation charges and responsibility for claims open. The new version gives each a concrete rule. It separates private evaluation from production rights and ties custom output to the stage assigned to each clip. The parties approve a written order incorporating a specific version. Checkout records a request only.
 
-An order lists source plates and frame ranges, named productions, stage requirements, and an estimated footage subtotal. Plate Lab confirms availability, technical scope, price and timing. The parties then approve the final license and payment requirements before work or licensed use. Each order snapshots the submitted data; later scene edits do not change that record.
+| Issue | [Driving Plates](https://www.drivingplates.com/terms-of-service) | [Igelkott Plates](https://www.igelkottplates.com/pages/terms-of-use) | Plate Lab recommendation |
+| --- | --- | --- | --- |
+| Permission to use | Separate internal comps and production use. Keeps watermarks on previews. | Professional buyers pay before delivery. | Allow private planning with Lab renders. Require written confirmation and agreed payment conditions for production. |
+| Scope | One named production, all media, perpetual use. | Worldwide project rights, one season, related publicity and whole-project transfers. | Cover one production or season, related versions, cutdowns and promotion. Include an entire ad campaign only when named. |
+| Vendors and reuse | Restricts resale and standalone backgrounds. | Permits project vendors, requires cleanup and restricts model development. | Allow stage and post vendors. Keep secure project archives. Allow AI-assisted finishing without independent training rights. |
+| Delivery | 90-day defect warranty. | 30-day defect reporting and a five-business-day replacement commitment. | Provide 30 days to download and report defects. Correct or replace at no charge, with a refund option if correction takes unreasonably long. |
+| Claims | Customer indemnity, a fixed supplier liability ceiling and California dispute provisions. | Swedish law, immediate breach termination and specified damages. | Divide defense by cause, cap exposure by order value and allow 15 days to cure. Preserve lawfully completed, fully paid productions. |
 
-Proposed rights cover a named production and its versions/promotional material, worldwide and perpetually, including in-camera LED/projection use and VFX. These are **proposals**, not previously approved business terms. Vendors may handle the assets only to support that production; no general stage library, stock resale, or separate production reuse is included. Camera originals and additional stage deliverables need express scope.
+The license distinguishes distribution of the finished work from rights to reuse the underlying asset. See [17 USC § 106](https://www.law.cornell.edu/uscode/text/17/106) and [§ 202](https://www.law.cornell.edu/uscode/text/17/202) for US copyright background. The proposed business terms above are commercial choices.
 
-## Decisions for Plate Lab and counsel
+## Decisions before live use
 
-- Identify the seller legal entity, physical address, tax registrations and notice contacts.
-- Confirm the license grant: per production or broader, territories, term, media, derivatives, promotions, sequels, studio affiliates and reuse pricing.
-- Confirm footage ownership and contributor authority. Record actual model/property releases and exclusions per plate. Do not imply blanket brand, building, artwork or person clearance.
-- Define payment, deposits, taxes, invoicing, cancellation and whether any booking reserves stock or capacity.
-- Approve the technical schedule, stage geometry, HDR/SDR specifications, allowable revisions, acceptance period and defect remedies.
-- Set warranties, indemnity and defense process, liability caps/exceptions, insurance, governing law and forum. These are deliberately unresolved in the draft.
-- Approve AI tool/training rules, vendor security, retention and deletion. The proposed 30-day rendered-file availability is operational policy for discussion, not a binding cutoff.
-- Determine treatment of delivered/completed productions on breach or termination, notice and cure rights, and statutory rights.
-- Establish an approved-license publishing and acceptance workflow. The current checkout must remain a request-for-review flow until that exists.
-- Decide whether confirmed prices exclude/include customization, taxes and currency conversion. The preliminary invoice is a **pro forma estimate**, not a payable tax invoice or receipt.
+1. **Business affairs.** Confirm the legal supplier, licensee and signing authority. Include legal names, notice addresses, governing law and forum in the written confirmation. Counsel should address any mandatory consumer protections, local tax obligations and conflicts with studio purchasing terms.
+2. **Production and sales.** Approve season-wide and campaign scope, treatment of archive copies, no required screen credit, successor transfers, nonexclusive rights and AI limits. Verify authority from contributors for custom renders and identify any releases and exclusions by plate.
+3. **Operations.** Confirm the 30-day file window and defect policy, correction turnaround, cancellation costs, refund process and storage capacity. Specify each stage, plate ID, frame range, frame rate, color pipeline and delivery deadline. A requested shoot date alone does not guarantee delivery.
+4. **Counsel and insurance.** Review the duty to defend, order-fee cap including defense costs, carve-outs, consequential loss exclusion and post-termination rights in sections 12–14. A fee-based ceiling could be low for a production facing a copyright claim. Compare it with E&O coverage and studio requirements.
+5. **Order administration.** Attach the exact license PDF and agreed exceptions to each confirmation. Record both parties’ written approvals and payment conditions before licensing use. Retain the signed package separately from the checkout record. The public PDF always serves the latest version.
 
-## Research sources and relevance
-
-Reviewed November 18, 2026. These are market examples, not legal advice or a claim that their terms fit Plate Lab.
-
-- [Pond5 Content License Agreement](https://www.pond5.com/legal/license): useful structure for defining licensed content, productions, permitted use, restrictions and rights retained. Plate Lab’s draft adds explicit stage/display capture and technical-delivery provisions. No provider wording is copied into the proposal.
-- [Getty Images Content License Agreement](https://www.gettyimages.co.uk/eula): useful distinctions among license scopes, preview evaluation, underlying ownership and third-party permissions. Plate Lab should expressly record clearances and exclusions instead of treating footage purchase as universal clearance.
-- Prior Plate Lab meeting notes identified purpose, stage output settings, resolution, color and format as order inputs, with a proposed rendered-file retention policy. Those notes are product context, not an approved agreement.
-
-## Email and fulfillment behavior
-
-The customer account receives order details and a PDF preliminary invoice. The billing email is retained as supplied, but confirmation goes to the authenticated account to avoid sending a customer's order to an unverified third party. SMTP failures do not roll back an order. A durable database email queue retries; the saved invoice remains downloadable. Fulfillment milestones are explanatory, not live production tracking: only “Order received” is complete at submission.
+The web page, on-page checkout terms and PDF draw from `web/lib/checkout/license.ts`. A checkout version in the order and audit record identifies what the buyer reviewed. The prior [November discussion text](./footage-license-discussion-draft.md) remains available for historical requests.

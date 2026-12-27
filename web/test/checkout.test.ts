@@ -8,6 +8,7 @@ import {orderEmailContent} from '../lib/checkout/emailContent';
 import {estimateTotal,rangeLabel} from '../lib/checkout/format';
 import {parseDeliveryDate,displayDeliveryDate} from '../lib/checkout/deliveryDate';
 import {fixture} from './fixtures/checkout';
+import {LICENSE_VERSION,LICENSE_TITLE,LICENSE_SECTIONS,LICENSE_NOTICE,LICENSE_SUMMARY} from '../lib/checkout/license';
 const input=()=>({...structuredClone(fixture.details),stages:fixture.details.stages.map(s=>({...s,clipIds:fixture.items.map(i=>i.id)})),submissionKey:fixture.id,items:fixture.items.map(({id,version})=>({id,version})),licenseVersion:fixture.license_version});
 test('checkout validates all required fields and review acknowledgment',()=>{assert.equal(checkoutSchema.safeParse(input()).success,true);for(const k of ['name','company','email','address1','city','country']){const value=input();(value.contact as Record<string,string>)[k]='';assert.equal(checkoutSchema.safeParse(value).success,false,k);}assert.equal(checkoutSchema.safeParse({...input(),acknowledgment:false}).success,false);assert.equal(checkoutSchema.safeParse({...input(),licenseVersion:'approved'}).success,false);});
 test('stage allows named facility OR complete geometry, always collecting upper display',()=>{const s=fixture.details.stages[0];assert.equal(stageSchema.safeParse({...s,width:null}).success,false);assert.equal(stageSchema.safeParse({...s,arc:null}).success,false);assert.equal(stageSchema.safeParse({...s,shape:'flat',arc:null}).success,true);assert.equal(stageSchema.safeParse({...s,mode:'facility',company:'Studio',name:'Stage 2',width:null,height:null}).success,true);assert.equal(stageSchema.safeParse({...s,mode:'facility',company:'Studio',name:''}).success,false);assert.equal(stageSchema.safeParse({...s,upper:''}).success,false);});
@@ -45,4 +46,15 @@ test('partial dates, impossible days and truncated years cannot reach checkout',
     order.delivery.neededBy = value;
     assert.equal(checkoutSchema.safeParse(order).success, false, value);
   }
+});
+
+test('license review uses the current terms without executing a license at checkout',async()=>{
+  const current=input();
+  assert.equal(current.licenseVersion,LICENSE_VERSION);
+  assert.equal(checkoutSchema.safeParse({...current,licenseVersion:'discussion-draft-2026-11-18'}).success,false);
+  const email=orderEmailContent(fixture,'https://staging.platelabstudio.com');
+  assert.match(email.text,/does not authorize production use/);
+  assert.doesNotMatch([LICENSE_NOTICE,LICENSE_SUMMARY,...LICENSE_SECTIONS.flatMap(s=>[s.title,s.text]),email.text].join(' '),/discussion draft|counsel to finalize|unresolved|unapproved|proposed scope/i);
+  const pdf=await PDFDocument.load(await licensePdf());
+  assert.equal(pdf.getTitle(),LICENSE_TITLE);
 });

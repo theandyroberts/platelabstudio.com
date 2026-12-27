@@ -23,7 +23,7 @@ export async function POST(request:Request){
  if(items.length!==input.items.length||items.some(item=>!input.items.some(expected=>expected.id===item.id&&expected.version===item.version)))return NextResponse.json({error:'Your order changed. Return to order details and review it again.'},{status:409});
  const {contact,delivery,acknowledgment}=input;
  let stages;try{stages=resolveCertifiedStages(input.stages,input.stages.some(s=>s.mode==='certified')?await readCertifiedStages(db):[]);}catch(error){return NextResponse.json({error:error instanceof Error?error.message:'Please review stage selections.'},{status:409});}
- const {data:id,error}=await admin.rpc('submit_plate_order',{actor:user.id,request_key:input.submissionKey,order_details:{contact,stages,delivery,acknowledgment} as Json,order_items:items as unknown as Json,recipient:user.email});
+ const {data:id,error}=await admin.rpc('submit_plate_order',{actor:user.id,request_key:input.submissionKey,order_details:{contact,stages,delivery,acknowledgment,licenseVersion:input.licenseVersion} as Json,order_items:items as unknown as Json,recipient:user.email});
  if(error)return NextResponse.json({error:error.code==='40001'?'Your order changed. Return to order details and review it again.':'Your order could not be saved. Please retry.'},{status:error.code==='40001'?409:503});
  after(()=>sendOrderEmail(id));return NextResponse.json({id},{status:201});
  }catch{return NextResponse.json({error:'Your order could not be submitted. Your selections are safe; please retry.'},{status:503});}

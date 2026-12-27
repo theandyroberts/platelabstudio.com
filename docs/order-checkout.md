@@ -2,11 +2,11 @@
 
 Routes: `/order` → `/order/checkout` → `/order/[orderId]`.
 
-This flow submits a request for confirmation. The website, confirmation email and attached order summary omit amounts. The server calculates estimates internally and staff send the final proposal and invoice separately. It does not charge a card, execute the discussion-draft license, or start rendering. The approved licensing, invoicing and fulfillment steps remain staff-operated. Only the first fulfillment milestone is shown as completed.
+This flow submits a request for confirmation. The website, confirmation email and attached order summary omit amounts. The server calculates estimates internally and staff send the final proposal and invoice separately. It does not charge a card, grant production rights, or start rendering. The approved licensing, invoicing and fulfillment steps remain staff-operated. Only the first fulfillment milestone is shown as completed.
 
 ## Deploy
 
-1. Apply `supabase/migrations/20261118010000_order_checkout.sql` to the target Supabase database.
+1. Apply the checkout migrations through `20261227043000_order_license_version.sql` before deploying the web app. The submission function records the server-validated license version for each request. Older builds that omit it retain the original November version.
 2. Configure server-only `SUPABASE_SERVICE_ROLE_KEY`, `ORDER_SMTP_HOST`, `ORDER_SMTP_PORT`, `ORDER_SMTP_USER`, `ORDER_SMTP_PASS`, `ORDER_EMAIL_FROM`, `ORDER_EMAIL_JOB_SECRET`. Use the existing verified mail provider. Set `NEXT_PUBLIC_SITE_URL` to the site's public HTTPS origin.
 3. Build/deploy the website. The PDF font under `web/lib/checkout/fonts` must be included in the runtime.
 4. Schedule an authenticated POST to `/api/internal/order-email` every five minutes. Keep the bearer secret in protected server configuration, never source control. The handler works through up to 50 pending records per call; each is capped at 10 attempts with a five-minute lease/cooldown. Investigate exhausted rows rather than silently discarding them.
@@ -23,7 +23,7 @@ The database queue claims one sender at a time. SMTP acceptance is recorded as s
 
 Use restricted server-side database access to review `plate_orders` where status is `submitted`. These records contain billing PII and must not be exported to public logs or shared broadly. Email status, attempt counts and timestamps are available on each record. No public admin order endpoint is provided by this change.
 
-Confirm the stage, source ranges, pricing, delivery format and date with the customer; prepare the legally approved license and final payable invoice; start customization only after the agreed approvals/payment. `/license` is explicitly a discussion draft. Counsel decisions and research are in `docs/legal/checkout-license-review.md`.
+Confirm stages, source ranges, fees, payment schedule, deliverables and dates in writing. Attach the exact license version and retain the approved confirmation separately. Begin customization after the agreed approvals and payment conditions are met. See `docs/legal/checkout-license-review.md` for the pre-release decisions.
 
 ## Verification
 
