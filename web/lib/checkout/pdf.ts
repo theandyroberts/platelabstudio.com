@@ -18,18 +18,18 @@ async function document(title:string,subtitle:string){
   for(const section of text.split('\n')){let line='';for(const word of section.split(/\s+/)){const next=line?`${line} ${word}`:word;if(font.widthOfTextAtSize(next,size)<=max)line=next;else{if(line)lines.push(line);line='';for(const char of word){if(font.widthOfTextAtSize(line+char,size)>max){lines.push(line);line='';}line+=char;}}}lines.push(line);}
   return lines;
  }
- function paragraph(text:string,size=10,color=rgb(.18,.21,.17),space=9){
+ function paragraph(text:string,size=10,color=rgb(.18,.21,.17),space=9,leading=size*1.5){
   const lines=wrap(text,size);
-  if(lines.length <= 10 && y - (lines.length - 1) * size * 1.5 < 64)newPage();
-  for(const line of lines){if(y<64)newPage();page.drawText(line,{x:44,y,size,font,color});y-=size*1.5;}y-=space;
+  if(lines.length <= 10 && y - (lines.length - 1) * leading < 64)newPage();
+  for(const line of lines){if(y<64)newPage();page.drawText(line,{x:44,y,size,font,color});y-=leading;}y-=space;
  }
  function heading(text:string,minimumY=115){if(y<minimumY)newPage();paragraph(text,13,rgb(.39,.23,.14),5);}
  paragraph(title,Math.min(23,524/font.widthOfTextAtSize(title,1)));paragraph(subtitle,10,rgb(.43,.46,.40),18);
  async function save(){pdf.getPages().forEach((p,i)=>{p.drawLine({start:{x:44,y:45},end:{x:568,y:45},thickness:.5,color:rgb(.75,.77,.71)});p.drawText(`Plate Lab Studio | ${i+1} / ${pdf.getPageCount()}`,{x:44,y:28,size:8,font,color:rgb(.45,.48,.42)});});return pdf.save();}
  function section(title:string,text:string){
-  const size=10;
-  heading(title,64+13*1.5+5+(wrap(text,size).length-1)*size*1.5);
-  paragraph(text,size);
+  const size=10, leading=13.8;
+  heading(title,64+13*1.5+5+(wrap(text,size).length-1)*leading);
+  paragraph(text,size,undefined,9,leading);
  }
  return {paragraph,heading,section,newPage,save};
 }

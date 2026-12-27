@@ -56,7 +56,9 @@ test('partial dates, impossible days and truncated years cannot reach checkout',
 test('agreement to current terms does not authorize production use',async()=>{
   const current=input();
   assert.equal(current.licenseVersion,LICENSE_VERSION);
-  assert.equal(checkoutSchema.safeParse({...current,licenseVersion:'discussion-draft-2026-11-18'}).success,false);
+  for(const licenseVersion of ['discussion-draft-2026-11-18','2026-12-27-r2']){
+    assert.equal(checkoutSchema.safeParse({...current,licenseVersion}).success,false);
+  }
   const email=orderEmailContent(fixture,'https://staging.platelabstudio.com');
   assert.match(email.text,/does not authorize production use/);
   assert.doesNotMatch([LICENSE_NOTICE,LICENSE_SUMMARY,...LICENSE_SECTIONS.flatMap(s=>[s.title,s.text]),email.text].join(' '),/discussion draft|counsel to finalize|unresolved|unapproved|proposed scope/i);

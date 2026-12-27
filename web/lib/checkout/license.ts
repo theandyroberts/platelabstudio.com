@@ -1,4 +1,4 @@
-export const LICENSE_VERSION = '2026-12-27-r2';
+export const LICENSE_VERSION = '2026-12-27-r3';
 export const LICENSE_TITLE = 'Plate Lab Studio Footage & Stage Delivery License';
 export const LICENSE_DELIVERY = 'Your confirmation email includes a copy of this license with your order details.';
 export const LICENSE_NOTICE = 'Production rights begin once both parties confirm the order in writing and you meet the agreed payment conditions.';
@@ -30,8 +30,13 @@ export const LICENSE_SECTIONS = [
     text: 'Give access only to crew, stage operators and post-production vendors who need the files for the named production. Require them to protect the files, restrict access and delete working copies when their assignment ends. You are responsible for their handling of the plates. Notify Plate Lab promptly of any unauthorized disclosure and help contain it. You may retain secure project archives and backups for permitted versions and restoration.',
   },
   {
-    title: '7. Stock libraries and AI',
-    text: 'Do not sell, rent, sublicense or publish reusable plates, isolated frames or modified plate files, or add them to a shared stage or stock library. Do not use footage, previews, extracted data or metadata to build datasets or train, fine-tune or evaluate AI models without written permission. You may use AI-assisted editing and finishing tools for the production if the provider cannot reuse the material for its own training or distribution.',
+    title: '7. Stock libraries and AI training',
+    text: [
+      'Do not sell, rent, sublicense or publish reusable plates, isolated frames or modified plate files, or add them to a shared stage or stock library.',
+      'You must never use the original footage or any work derived from it to train, fine-tune, test, evaluate or improve any AI or machine learning model, or to build datasets. You must not allow anyone else to do so.',
+      'This prohibition covers previews, individual frames, metadata, extracted data, intermediate files, composites, AI-generated variations and finished sequences, even if the original footage is no longer recognizable.',
+      'AI-assisted editing and finishing are permitted only for the named production. Before sharing any material, you must require every editor, VFX artist, post-production vendor, subcontractor and AI service provider to agree in writing to these restrictions and to refrain from independent redistribution.',
+    ].join('\n'),
   },
   {
     title: '8. Releases and clearance',
