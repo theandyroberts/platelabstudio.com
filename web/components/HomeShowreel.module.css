@@ -1,5 +1,8 @@
 .showreel {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #000;
@@ -31,30 +34,47 @@
 .movie[data-started="false"] { opacity: 0; }
 
 .controls {
-  position: absolute;
-  right: clamp(10px, 1.25vw, 20px);
-  bottom: clamp(10px, 1.25vw, 20px);
+  /* Follow the viewport bottom only until the reel's bottom comes into view. */
+  --inset: clamp(10px, 1.25vw, 20px);
+  position: sticky;
+  bottom: 0;
+  margin-inline: var(--inset);
+  padding-bottom: max(var(--inset), env(safe-area-inset-bottom));
   display: flex;
   gap: 8px;
 }
 
-.controls button {
-  display: grid;
-  place-items: center;
+.controls :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 44px;
   min-width: 44px;
   border: 1px solid #ffffff80;
   border-radius: 4px;
   background: #000b;
   color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.findPlates {
+  margin-right: auto;
+  gap: 8px;
+  padding-inline: 16px;
 }
 
 .controls .switchReel {
   padding-inline: 16px;
   min-width: 156px;
-  font-size: 16px;
-  font-weight: 600;
 }
 
-.controls button:hover { background: #000; border-color: var(--orange); }
-.controls button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.controls :is(button, a):hover { background: #000; border-color: var(--orange); }
+.controls :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 400px) {
+  .findPlates svg { display: none; }
+  .controls :is(button, a) { font-size: 14px; }
+  .controls .switchReel { min-width: 132px; }
+  .findPlates, .controls .switchReel { padding-inline: 8px; }
+}

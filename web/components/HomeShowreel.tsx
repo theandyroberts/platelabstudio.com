@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import Player from "@vimeo/player";
-import { Pause, Play } from "@phosphor-icons/react";
+import { MagnifyingGlass, Pause, Play } from "@phosphor-icons/react";
 import { heroSources, heroStartupFiles } from "@/lib/browserPreview";
 import { hasSource, prefersNoAutoplay, useAdaptiveVideo } from "@/lib/adaptiveVideo";
 import styles from "./HomeShowreel.module.css";
@@ -121,6 +122,10 @@ export function HomeShowreel() {
         ? <LabReel playing={playing} onBlocked={onBlocked} />
         : <MovieReel playing={playing} onBlocked={onBlocked} onUnavailable={onUnavailable} />)}
       <div className={styles.controls}>
+        <Link href="/browse" className={styles.findPlates}>
+          <MagnifyingGlass size={18} aria-hidden="true" />
+          find plates
+        </Link>
         <button type="button" onClick={() => setIntent(intent === "play" ? "pause" : "play")}
           aria-label={label} title={label}>
           {intent === "play" ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
