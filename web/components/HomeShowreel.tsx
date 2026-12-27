@@ -7,7 +7,6 @@ import Player from "@vimeo/player";
 import { MagnifyingGlass, Pause, Play } from "@phosphor-icons/react";
 import { heroSources, heroStartupFiles } from "@/lib/browserPreview";
 import { hasSource, prefersNoAutoplay, useAdaptiveVideo } from "@/lib/adaptiveVideo";
-import { LabReelLabels } from "./LabReelLabels";
 import styles from "./HomeShowreel.module.css";
 
 const moviePoster = "/showreel/spheris-header.jpg";
@@ -87,14 +86,9 @@ function LabReel({ playing, onBlocked }: Playback) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(sync, [playing, onBlocked]);
 
-  return (
-    <>
-      <video ref={video} src={sources.adaptive ? undefined : sources.progressive}
-        poster={labPoster} width={1920} height={1080} muted loop playsInline preload="auto"
-        aria-label="Lab 360 Mustang footage" />
-      <LabReelLabels video={video} />
-    </>
-  );
+  return <video ref={video} src={sources.adaptive ? undefined : sources.progressive}
+    poster={labPoster} width={1920} height={1080} muted loop playsInline preload="auto"
+    aria-label="Lab 360 Mustang footage" />;
 }
 
 export function HomeShowreel() {
