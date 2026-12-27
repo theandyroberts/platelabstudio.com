@@ -262,14 +262,14 @@ Keep the previous image and a root-only Compose/environment snapshot under
 `/srv/platelab-coolify/deploy-backups/` for rollback. Verify browse, imported
 details, media range requests, authentication and the new release's routes.
 
-The public coming-soon site remains a separate deployment, but its source now
-lives on `main` too. Production hostnames render the launch page, mailing
-list form and public journal, without a Supabase dependency. Localhost and staging render the full
-product. The last verified public image was built from the historical
-`agent/studio-coming-soon` branch; repository consolidation does not replace that
-running image. Both web applications now source `main` with automatic deployment
-disabled. Build future releases from a tested `main` commit and deploy explicitly. A staging release does
-not update the public deployment.
+Production at `https://platelabstudio.com` serves the full site by default.
+Set `PLATELAB_COMING_SOON=true` on the public service to restore the launch gate.
+Keep the public deployment separate from staging. Build with the production
+site URL and production Supabase credentials, disable test logins, and retain
+the shared public media mount. Never copy staging users, projects or orders.
+Apply the schema migrations and follow [checkout operations](docs/order-checkout.md).
+Both web applications source `main` with automatic deployment disabled.
+A staging release does not update the public deployment.
 
 [The July deployment notes](docs/2026-07-22-deploy-coolify.md) are historical;
 their statement that the public app tracks `main` no longer describes the

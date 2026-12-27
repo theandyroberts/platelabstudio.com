@@ -14,11 +14,12 @@ test("normalizes host headers", () => {
   );
 });
 
-test("recognizes the studio launch and staging hosts", () => {
-  assert.equal(isComingSoonHostname("theplatelab.studio"), true);
-  assert.equal(isComingSoonHostname("platelabstudio.com"), true);
-  assert.equal(isComingSoonHostname("www.platelabstudio.com"), true);
-  assert.equal(isComingSoonHostname("staging.platelabstudio.com"), false);
+test("production opens the full site unless explicitly placed on hold", () => {
+  for (const host of ["platelabstudio.com", "www.platelabstudio.com", "theplatelab.studio"]) {
+    assert.equal(isComingSoonHostname(host), false);
+    assert.equal(isComingSoonHostname(host, "true"), true);
+  }
+  assert.equal(isComingSoonHostname("staging.platelabstudio.com", "true"), false);
   assert.equal(isStagingHostname("staging.theplatelab.studio"), true);
   assert.equal(isStagingHostname("staging.platelabstudio.com"), true);
 });

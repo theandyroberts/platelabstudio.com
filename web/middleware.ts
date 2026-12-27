@@ -27,7 +27,13 @@ export async function middleware(request: NextRequest) {
   // Published editorial pages have no catalog or authentication dependency.
   if (isPublicEditorialPath(request.nextUrl.pathname)) return NextResponse.next();
 
-  if (isComingSoonHostname(hostname) && !(process.env.AUTH_ACCOUNTS_ENABLED === "true" && isLaunchAccountPath(request.nextUrl.pathname))) {
+  const onHold = isComingSoonHostname(hostname);
+  if (!onHold && request.nextUrl.pathname === "/coming-soon") {
+    const home = request.nextUrl.clone();
+    home.pathname = "/";
+    return NextResponse.redirect(home);
+  }
+  if (onHold && !(process.env.AUTH_ACCOUNTS_ENABLED === "true" && isLaunchAccountPath(request.nextUrl.pathname))) {
     // The launch site stays independent of Supabase, including its direct URL.
     return request.nextUrl.pathname === "/coming-soon"
       ? NextResponse.next()

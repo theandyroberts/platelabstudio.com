@@ -35,8 +35,8 @@ export function isStagingHostname(hostname: string): boolean {
   return STAGING_HOSTNAMES.has(hostname.toLowerCase());
 }
 
-export function isComingSoonHostname(hostname: string): boolean {
-  return COMING_SOON_HOSTNAMES.has(hostname.toLowerCase());
+export function isComingSoonHostname(hostname: string, hold = process.env.PLATELAB_COMING_SOON): boolean {
+  return hold === "true" && COMING_SOON_HOSTNAMES.has(hostname.toLowerCase());
 }
 
 export function isLaunchAccountPath(pathname: string): boolean {
