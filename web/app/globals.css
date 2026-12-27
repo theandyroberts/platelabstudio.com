@@ -2281,8 +2281,15 @@ body::before {
 body:has(> .home-page) > .site-header {
   position: fixed;
   inset: 0 0 auto;
-  background: rgba(14, 14, 16, 0.8);
+  background: var(--ink);
   backdrop-filter: none;
+}
+body:has(> .home-page [data-showreel-visible="true"]) > .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+body:has(> .home-page [data-showreel-visible="true"]) > .site-header :is(.site-logo, .site-nav) {
+  filter: drop-shadow(0 1px 2px #000c) drop-shadow(0 0 5px #0007);
 }
 body:has(> .home-page) .site-header .site-nav a {
   color: var(--paper);
@@ -2291,7 +2298,7 @@ body:has(> .home-page) .site-header .site-nav a:hover,
 body:has(> .home-page) .site-header .site-nav a:focus-visible {
   color: var(--orange);
 }
-body:has(> .home-page) .site-header .site-nav .cta:hover {
+body:has(> .home-page) .site-header .site-nav :is(.cta, .site-order-link):hover {
   color: var(--ink);
 }
 @media(max-width:720px){.site-header{--header-logo-width:200px}.site-header .wrap{gap:12px}}

@@ -17,6 +17,7 @@ export function HomeShowreel() {
   const video = useRef<HTMLVideoElement>(null);
   const section = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(true);
   // What the visitor last asked for; scrolling and tab changes never override it.
   const wanted = useRef(true);
   const onScreen = useRef(true);
@@ -47,7 +48,11 @@ export function HomeShowreel() {
       else media.pause();
     };
     const observer = new IntersectionObserver(
-      (entries) => { onScreen.current = entries[0].isIntersecting; sync(); },
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting;
+        setVisible(entry.isIntersecting);
+        sync();
+      },
       { threshold: 0.2 },
     );
     if (section.current) observer.observe(section.current);
@@ -67,7 +72,7 @@ export function HomeShowreel() {
 
   const label = playing ? "Pause showreel" : "Play showreel";
   return (
-    <section ref={section} className={styles.showreel} aria-label="Plate Lab showreel">
+    <section ref={section} className={styles.showreel} data-showreel-visible={visible} aria-label="Plate Lab showreel">
       <video
         ref={video}
         // Without a ladder the browser can start on the single file before hydration.
