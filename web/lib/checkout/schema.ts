@@ -1,3 +1,4 @@
+import { isDeliveryDate } from './deliveryDate';
 import { z } from 'zod';
 import { LICENSE_VERSION } from './license';
 const text = (max=160) => z.string().trim().min(1,'Required').max(max);
@@ -19,7 +20,7 @@ export const checkoutSchema=z.object({
   items:z.array(z.object({id:z.string().uuid(),version:z.number().int().positive()})).min(1).max(100),
   contact:contactSchema,
   stages:z.array(stageSchema).min(1).max(100),
-  delivery:z.object({purpose:text(300),neededBy:optional(10).refine(v=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v), 'Enter a valid date.'),format:optional(120),color:optional(120),notes:optional(2000)}),
+  delivery:z.object({purpose:text(300),neededBy:optional(10).refine(v=>!v||isDeliveryDate(v), 'Enter a valid date.'),format:optional(120),color:optional(120),notes:optional(2000)}),
   licenseVersion:z.literal(LICENSE_VERSION), acknowledgment:z.literal(true),
 }).superRefine((v,ctx)=>{
   if(new Set(v.items.map(i=>i.id)).size!==v.items.length)ctx.addIssue({code:'custom',path:['items'],message:'Duplicate order items.'});

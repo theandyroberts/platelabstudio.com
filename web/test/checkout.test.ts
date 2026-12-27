@@ -6,6 +6,7 @@ import {checkoutSchema,stageSchema} from '../lib/checkout/schema';
 import {licensePdf,invoicePdf} from '../lib/checkout/pdf';
 import {orderEmailContent} from '../lib/checkout/emailContent';
 import {estimateTotal,rangeLabel} from '../lib/checkout/format';
+import {parseDeliveryDate,displayDeliveryDate} from '../lib/checkout/deliveryDate';
 import {fixture} from './fixtures/checkout';
 const input=()=>({...structuredClone(fixture.details),stages:fixture.details.stages.map(s=>({...s,clipIds:fixture.items.map(i=>i.id)})),submissionKey:fixture.id,items:fixture.items.map(({id,version})=>({id,version})),licenseVersion:fixture.license_version});
 test('checkout validates all required fields and review acknowledgment',()=>{assert.equal(checkoutSchema.safeParse(input()).success,true);for(const k of ['name','company','email','address1','city','country']){const value=input();(value.contact as Record<string,string>)[k]='';assert.equal(checkoutSchema.safeParse(value).success,false,k);}assert.equal(checkoutSchema.safeParse({...input(),acknowledgment:false}).success,false);assert.equal(checkoutSchema.safeParse({...input(),licenseVersion:'approved'}).success,false);});
@@ -22,4 +23,26 @@ test('two clips in one project may use different stages, including deferred info
  assert.equal(checkoutSchema.safeParse({...value,stages:[value.stages[0]]}).success,false);
  assert.equal(checkoutSchema.safeParse({...value,stages:[value.stages[0],{...value.stages[1],clipIds:[value.items[0].id]}]}).success,false);
  assert.equal(checkoutSchema.safeParse({...value,stages:[value.stages[0],{...value.stages[1],clipIds:['f3fafca0-2222-4444-8888-000000000099']}]}).success,false);
+});
+
+test('delivery date preserves the full typed year and round-trips on review', () => {
+  for (const value of ['12/31/2026','12312026','2026-12-31']) {
+    const iso = parseDeliveryDate(value);
+    assert.equal(iso, '2026-12-31');
+    const order = input();
+    order.delivery.neededBy = iso;
+    assert.equal(displayDeliveryDate(checkoutSchema.parse(order).delivery.neededBy),'12/31/2026');
+  }
+  assert.equal(parseDeliveryDate('2/9/2027'), '2027-02-09');
+  assert.equal(parseDeliveryDate('02/29/2028'), '2028-02-29');
+  assert.equal(parseDeliveryDate(''), '');
+});
+
+test('partial dates, impossible days and truncated years cannot reach checkout', () => {
+  for (const value of ['12/31/0006','0006-12-31','12/31/26','2026-02-29','02/30/2026','13/31/2026','1231202']) {
+    assert.equal(parseDeliveryDate(value), null, value);
+    const order = input();
+    order.delivery.neededBy = value;
+    assert.equal(checkoutSchema.safeParse(order).success, false, value);
+  }
 });
