@@ -19,7 +19,7 @@
   position: absolute;
   transform: translate(-50%, -50%);
   width: max-content;
-  max-width: 29vw;
+  max-width: min(30vw, 23em);
   padding: 0.58em 0.8em 0.64em;
   border-radius: 4px;
   background: var(--ink);
@@ -46,6 +46,7 @@
 .label > span {
   display: block;
   margin-top: 0.22em;
+  text-wrap: balance;
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 1/1), (min-aspect-ratio: 2/1) {
@@ -58,7 +59,11 @@
     padding: 6px 8px;
   }
   .label strong { font-size: clamp(10px, 1.75vw, 12px); letter-spacing: 0.025em; }
-  .label > span { display: none; }
+  .label > span { font-size: 12px; }
   .overlay circle { r: 2.6px; }
   .overlay rect { transform: scale(1.6); }
+}
+
+@media (max-width: 600px) {
+  .label > span { display: none; }
 }

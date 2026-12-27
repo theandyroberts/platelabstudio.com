@@ -41,7 +41,7 @@ export function LabReelLabels({ video }: { video: RefObject<HTMLVideoElement | n
 
     // Work in the same reference frame as the pin, even when the header wraps.
     const resize = () => {
-      const padding = window.innerWidth <= 800 ? 20 : 42;
+      const padding = window.innerWidth <= 600 ? 20 : 42;
       minY = ((header?.offsetHeight ?? 0) + padding) * 180 / Math.max(media.clientHeight, 1);
       paint(media.currentTime);
     };
