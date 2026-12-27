@@ -2,9 +2,9 @@ import {PDFDocument, rgb, type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {LICENSE_TITLE,LICENSE_NOTICE,LICENSE_VERSION,LICENSE_SECTIONS,FULFILLMENT_STEPS} from './license';
+import {LICENSE_SNAPSHOT,FULFILLMENT_STEPS} from './license';
 import type {SubmittedOrder} from './types';
-import {rangeLabel} from './format';
+import {rangeLabel,licenseAcceptance} from './format';
 import {describeStage,UPPER_LABELS,stageAssignmentLabel,DEFERRED_STAGE_WARNING} from './schema';
 async function document(title:string,subtitle:string){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle(title);pdf.setAuthor('Plate Lab Studio');
@@ -31,24 +31,49 @@ async function document(title:string,subtitle:string){
   heading(title,64+13*1.5+5+(wrap(text,size).length-1)*size*1.5);
   paragraph(text,size);
  }
- return {paragraph,heading,section,save};
+ return {paragraph,heading,section,newPage,save};
 }
-export async function licensePdf(){
- const doc=await document(LICENSE_TITLE,`Version ${LICENSE_VERSION}`);
- doc.paragraph(LICENSE_NOTICE,11);
- for(const {title,text} of LICENSE_SECTIONS) doc.section(title,text);
+export async function licensePdf(order?:SubmittedOrder){
+ const terms=order ? order.details.licenseSnapshot : LICENSE_SNAPSHOT;
+ if(!terms || (order && (!order.license_accepted_at || !order.details.licenseAccepted || terms.version!==order.license_version))){
+  throw Error('Accepted license unavailable for this order');
+ }
+ const version=`Version ${terms.version}`;
+ const doc=await document(terms.title,order ? `${order.reference} | ${version}` : version);
+ if(order){
+  const {contact,delivery}=order.details;
+  doc.heading('Licensee');
+  doc.paragraph([contact.company,contact.name,contact.address1,contact.address2,
+    [contact.city,contact.region,contact.postalCode].filter(Boolean).join(' '),contact.country].filter(Boolean).join('\n'));
+  doc.heading('License acceptance');
+  doc.paragraph(licenseAcceptance(order)!);
+  doc.paragraph(terms.agreement);
+  doc.heading('Production and intended use');
+  doc.paragraph(delivery.purpose);
+  doc.heading('Footage selected at checkout',150);
+  for(const item of order.items){
+   doc.paragraph(`${item.sku} | ${item.projectName} / ${item.sceneName}\n${rangeLabel(item)}`);
+  }
+  doc.paragraph(terms.notice);
+  doc.newPage();
+  doc.heading(`${order.reference} | ${version}`);
+ } else {
+  doc.paragraph(terms.notice,11);
+ }
+ for(const {title,text} of terms.sections) doc.section(title,text);
  return doc.save();
 }
 export async function invoicePdf(order:SubmittedOrder){
  const doc=await document('Order summary',`${order.reference} | ${new Date(order.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}`);
- doc.paragraph('SUBMITTED FOR REVIEW',11);doc.paragraph('We’ll review your footage and stage requirements before issuing a proposal and final invoice. No payment is required at checkout.');
+ doc.paragraph('ORDER RECEIVED',11);doc.paragraph('We’ll confirm your footage and stage requirements before issuing a proposal and final invoice. No payment is required at checkout.');
  const c=order.details.contact;doc.heading('Prepared for');doc.paragraph([c.company,c.name,c.address1,c.address2,`${c.city}${c.region?`, ${c.region}`:''} ${c.postalCode}`,c.country,c.email,c.phone].filter(Boolean).join('\n'));
  doc.heading('Selected footage');for(const item of order.items){doc.paragraph(item.sku,11);doc.paragraph(`${item.title}\n${item.projectName} / ${item.sceneName}\n${rangeLabel(item)}`,10);}
  doc.heading('Stage customization');for(const stage of order.details.stages){doc.paragraph(`${stageAssignmentLabel(stage,order.items)}\n${describeStage(stage)}\n${stage.mode==='later'?DEFERRED_STAGE_WARNING:`Upper display: ${UPPER_LABELS[stage.upper]}`}${stage.upperNotes?` — ${stage.upperNotes}`:''}${stage.notes?`\n${stage.notes}`:''}`);}
  const d=order.details.delivery;doc.heading('Production & delivery brief');doc.paragraph([`Intended use: ${d.purpose}`,`Requested delivery: ${d.neededBy||'To be confirmed'}`,`Format: ${d.format||'To be confirmed'}`,`Color: ${d.color||'To be confirmed'}`,d.notes].filter(Boolean).join('\n'));
  doc.heading('What happens next',235);for(const s of FULFILLMENT_STEPS.slice(1))doc.paragraph(`${s.title}: ${s.text}`);
- doc.heading('License review');
- const reviewed=order.license_version===LICENSE_VERSION ? `Version ${order.license_version} was shown at checkout. ` : '';
- doc.paragraph(`${reviewed}This summary does not authorize production use. The written order confirmation identifies the applicable license and payment terms.`);
+ const acceptance=licenseAcceptance(order);
+ doc.heading(acceptance?'License acceptance':'Production rights',150);
+ if(acceptance) doc.paragraph(acceptance);
+ doc.paragraph('This summary does not authorize production use. The written order confirmation identifies the applicable license and payment terms.');
  return doc.save();
 }

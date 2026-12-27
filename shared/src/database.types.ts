@@ -10,7 +10,7 @@ export type Database = {
   public: {
     Tables: {
       plate_orders: {
-        Row: {id:string;reference:string;user_id:string;submission_key:string;status:string;fulfillment_status:"new"|"in_progress"|"stitched"|"delivered";payment_status:"unpaid"|"paid";status_version:number;details:Json;items:Json;estimate_usd:number|null;license_version:string;recipient_email:string;created_at:string;email_status:string;email_sent_at:string|null;email_attempted_at:string|null;email_attempts:number}
+        Row: {id:string;reference:string;user_id:string;submission_key:string;status:string;fulfillment_status:"new"|"in_progress"|"stitched"|"delivered";payment_status:"unpaid"|"paid";status_version:number;details:Json;items:Json;estimate_usd:number|null;license_version:string;license_accepted_at:string|null;recipient_email:string;created_at:string;email_status:string;email_sent_at:string|null;email_attempted_at:string|null;email_attempts:number}
         Insert: {user_id:string;submission_key:string;details:Json;items:Json;license_version:string;recipient_email:string}
         Update: {email_status?:string;email_sent_at?:string|null;email_attempted_at?:string|null;email_attempts?:number}
         Relationships: []

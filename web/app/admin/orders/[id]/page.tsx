@@ -4,7 +4,7 @@ import { z } from "zod";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/admin/session";
 import { orderDate, orderHref, orderListParams } from "@/lib/admin/orders";
-import { rangeLabel } from "@/lib/checkout/format";
+import { rangeLabel, licenseAcceptance } from "@/lib/checkout/format";
 import { describeStage, stageItems, UPPER_LABELS, type CheckoutDetails } from "@/lib/checkout/schema";
 import type { OrderItem } from "@/lib/order";
 import { siteTitle } from "@/lib/siteTitle";
@@ -25,7 +25,7 @@ export default async function OrderPage({ params, searchParams }: {
   const { view, page } = orderListParams(await searchParams);
   const back = orderHref(view, page);
   const { data, error } = await createAdminClient().from("plate_orders")
-    .select("reference,created_at,details,items,recipient_email,email_status,fulfillment_status,payment_status,status_version")
+    .select("reference,created_at,details,items,recipient_email,license_version,license_accepted_at,email_status,fulfillment_status,payment_status,status_version")
     .eq("id", id).maybeSingle();
   if (error) return <main className={`wrap ${styles.root}`}><AdminNav current="orders" />
     <p role="alert">Order could not be loaded. <Link className={styles.back} href={back}>Back to orders</Link></p></main>;
@@ -60,6 +60,10 @@ export default async function OrderPage({ params, searchParams }: {
         </dl>
       </section>
     </div>
+    <section className={styles.stage}>
+      <h2>License acceptance</h2>
+      <p>{licenseAcceptance(data) ?? "No checkout acceptance recorded for this order."}</p>
+    </section>
     <h2>Plates ({items.length})</h2>
     {stages.map((stage, index) => <section key={index} className={styles.stage}>
       <h3>{describeStage(stage)}</h3>

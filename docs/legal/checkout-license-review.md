@@ -4,7 +4,7 @@
 
 ## What changed
 
-The November text left the scope of series use, defect remedies, cancellation charges and responsibility for claims open. The new version gives each a concrete rule. It separates private evaluation from production rights and ties custom output to the stage assigned to each clip. The parties approve a written order incorporating a specific version. Checkout records a request only.
+The November text left the scope of series use, defect remedies, cancellation charges and responsibility for claims open. The new version gives each a concrete rule. It separates private evaluation from production rights and ties custom output to the stage assigned to each clip. The parties approve a written order incorporating a specific version. Checkout now records explicit agreement to the license. Confirmation of the commercial order and permission to use the footage are separate.
 
 | Issue | [Driving Plates](https://www.drivingplates.com/terms-of-service) | [Igelkott Plates](https://www.igelkottplates.com/pages/terms-of-use) | Plate Lab recommendation |
 | --- | --- | --- | --- |
@@ -24,4 +24,4 @@ The license distinguishes distribution of the finished work from rights to reuse
 4. **Counsel and insurance.** Review the duty to defend, order-fee cap including defense costs, carve-outs, consequential loss exclusion and post-termination rights in sections 12–14. A fee-based ceiling could be low for a production facing a copyright claim. Compare it with E&O coverage and studio requirements.
 5. **Order administration.** Attach the exact license PDF and agreed exceptions to each confirmation. Record both parties’ written approvals and payment conditions before licensing use. Retain the signed package separately from the checkout record. The public PDF always serves the latest version.
 
-The web page, on-page checkout terms and PDF draw from `web/lib/checkout/license.ts`. A checkout version in the order and audit record identifies what the buyer reviewed. The prior [November discussion text](./footage-license-discussion-draft.md) remains available for historical requests.
+The web page, on-page checkout terms and PDF draw from `web/lib/checkout/license.ts`. The order stores the accepted terms and the database records the version, account and time of acceptance in the order and audit log. Earlier requests have no acceptance time. The prior [November discussion text](./footage-license-discussion-draft.md) remains available for historical requests.

@@ -1,16 +1,17 @@
-export const LICENSE_VERSION = '2026-12-27';
+export const LICENSE_VERSION = '2026-12-27-r2';
 export const LICENSE_TITLE = 'Plate Lab Studio Footage & Stage Delivery License';
-export const LICENSE_NOTICE = 'Checkout sends us your selections for review. You pay nothing at submission. Production rights begin once both parties confirm the order in writing and you meet its payment conditions for use.';
+export const LICENSE_DELIVERY = 'Your confirmation email includes a copy of this license with your order details.';
+export const LICENSE_NOTICE = 'Production rights begin once both parties confirm the order in writing and you meet the agreed payment conditions.';
 export const LICENSE_SUMMARY = 'Use the licensed frames worldwide, in perpetuity, in the named production and its promotion. The license covers in-camera stage work and VFX. A different production requires separate permission.';
 
 export const LICENSE_SECTIONS = [
   {
     title: '1. From selection to confirmed order',
-    text: 'The supplier named in the written order confirmation operates as Plate Lab Studio (“Plate Lab”, “we” or “us”). “You” means the production company or individual named there as licensee. Anyone confirming for a company must have authority to bind it.\nSubmitting a request does not reserve footage or stage delivery dates. The order becomes binding when both parties approve in writing the same confirmation incorporating this license by version. It identifies the parties, production, plate IDs, source ranges and frame rates, deliverables, fees, taxes, payment terms and schedule. Each plate is licensed only for the production listed beside it.',
+    text: 'The supplier named in the written order confirmation operates as Plate Lab Studio (“Plate Lab”, “we” or “us”). “You” means the production company or individual named there as licensee. Anyone confirming for a company must have authority to bind it.\nBy agreeing at checkout, you accept this license for the submitted order. Your email receipt records that acceptance. Submission alone does not reserve footage, authorize production use or guarantee delivery dates. The commercial order becomes binding when both parties approve a written confirmation incorporating this license by version. It identifies the parties, production, plate IDs, source ranges and frame rates, deliverables, fees, taxes, payment terms and schedule. Each plate is licensed only for the production listed beside it.',
   },
   {
     title: '2. Previews and Lab 360',
-    text: 'Before licensing, you may share watermarked previews, Lab 360 screenshots and review clips privately with your team, client and vendors for pitches, shot planning, tests and rough cuts. Keep watermarks intact. Replace previews before final capture, public screening or distribution.\nLab 360 models, reflections, camera views and stage simulations are planning aids. They do not guarantee a particular result on set. Vehicle models and other preview assets are excluded from delivery unless expressly listed.',
+    text: 'Before licensing, you may share watermarked previews, Lab 360 screenshots and clips privately with your crew, client and vendors for pitches, shot planning, tests and rough cuts. Keep watermarks intact. Replace previews before final capture, public screening or distribution.\nLab 360 models, reflections, camera views and stage simulations are planning aids. They do not guarantee a particular result on set. Vehicle models and other preview assets are excluded from delivery unless expressly listed.',
   },
   {
     title: '3. Rights in the named production',
@@ -34,7 +35,7 @@ export const LICENSE_SECTIONS = [
   },
   {
     title: '8. Releases and clearance',
-    text: 'Plate Lab identifies any supplied releases and use restrictions in the confirmed order. Brand flags, labels and location data help you review the footage and may be incomplete. A missing flag does not establish clearance. You must assess the intended use and secure any additional rights needed for identifiable people, trademarks, artwork, property or recorded audio. Do not imply endorsement by anyone depicted or use the footage unlawfully.',
+    text: 'Plate Lab identifies any supplied releases and use restrictions in the confirmed order. Brand flags, labels and location data help you identify potential clearance issues and may be incomplete. A missing flag does not establish clearance. You must assess the intended use and secure any additional rights needed for identifiable people, trademarks, artwork, property or recorded audio. Do not imply endorsement by anyone depicted or use the footage unlawfully.',
   },
   {
     title: '9. Stage specifications and changes',
@@ -66,10 +67,18 @@ export const LICENSE_SECTIONS = [
   },
 ] as const;
 
+export const LICENSE_AGREEMENT = `I agree to the ${LICENSE_TITLE} (version ${LICENSE_VERSION}) and confirm I have authority to accept it for the licensee.`;
+export const LICENSE_SNAPSHOT = {
+  version: LICENSE_VERSION, title: LICENSE_TITLE, notice: LICENSE_NOTICE, agreement: LICENSE_AGREEMENT, sections: [...LICENSE_SECTIONS],
+};
+export type LicenseSnapshot = {
+  version: string; title: string; notice: string; agreement: string; sections: readonly {title:string; text:string}[];
+};
+
 export const FULFILLMENT_STEPS = [
   {title:'Order received',text:'Your plate selections, source ranges and stage brief are saved together.'},
-  {title:'Review the proposal',text:'Plate Lab reviews availability, stage requirements and output settings, then sends a proposal and schedule.'},
-  {title:'Finalize license & payment',text:'Confirm the order and license in writing, then follow the payment schedule on the invoice.'},
+  {title:'Confirm the details',text:'Plate Lab checks availability, stage requirements and output settings, then sends a proposal and schedule.'},
+  {title:'Confirm the order & payment',text:'Approve the order in writing, then follow the payment schedule on the invoice.'},
   {title:'Build for your stage',text:'We prepare the agreed stitch, grade, re-projection and screen tiles for your confirmed setup.'},
   {title:'Quality check & deliver',text:'We check the files and send secure delivery instructions, technical specifications and the download window.'},
 ] as const;

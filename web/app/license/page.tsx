@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {LicenseSections} from '@/components/LicenseReview';
-import {LICENSE_TITLE, LICENSE_NOTICE, LICENSE_SUMMARY, LICENSE_VERSION} from '@/lib/checkout/license';
+import {LICENSE_TITLE, LICENSE_DELIVERY, LICENSE_NOTICE, LICENSE_SUMMARY, LICENSE_VERSION} from '@/lib/checkout/license';
 import styles from '@/components/Checkout.module.css';
 
 export const metadata = {title: LICENSE_TITLE};
@@ -13,7 +13,7 @@ export default function LicensePage() {
         <p className={styles.eyebrow}>Version {LICENSE_VERSION}</p>
         <h1 className={styles.heading}>{LICENSE_TITLE}</h1>
         <p className={styles.intro}>{LICENSE_SUMMARY}</p>
-        <p className={styles.notice}>{LICENSE_NOTICE}</p>
+        <p className={styles.notice}>{LICENSE_DELIVERY} {LICENSE_NOTICE}</p>
         <div className={styles.actions}>
           <a href="/api/license" className={styles.secondary}>Download license PDF</a>
         </div>
