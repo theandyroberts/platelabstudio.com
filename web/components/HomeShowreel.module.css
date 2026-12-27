@@ -5,28 +5,43 @@
   background: #000;
 }
 
-.showreel video {
-  display: block;
+.poster, .showreel video, .movie, .movie iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  border: 0;
   object-fit: contain;
 }
 
-.playback {
+.movie { pointer-events: none; }
+.movie[data-started="false"] { opacity: 0; }
+
+.controls {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: clamp(10px, 1.25vw, 20px);
+  bottom: clamp(10px, 1.25vw, 20px);
+  display: flex;
+  gap: 8px;
+}
+
+.controls button {
   display: grid;
   place-items: center;
-  width: 44px;
   height: 44px;
-  padding: 0;
+  min-width: 44px;
   border: 1px solid #ffffff80;
   border-radius: 4px;
   background: #000b;
   color: #fff;
-  cursor: pointer;
 }
 
-.playback:hover { background: #000; }
-.playback:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.controls .switchReel {
+  padding-inline: 16px;
+  min-width: 156px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.controls button:hover { background: #000; border-color: var(--orange); }
+.controls button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
