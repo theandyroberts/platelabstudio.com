@@ -10,8 +10,17 @@ select set_config('request.jwt.claim.sub','0b12742b-ecc2-408c-85fe-f03cb9358307'
 do $$
 declare target uuid := 'a7644001-c021-4f35-89b0-8ce15387fca5';
 begin
-  if not exists (select from public.plate_orders where id=target and fulfillment_status='new' and payment_status='unpaid')
+  if not exists (select from public.plate_orders where id=target and fulfillment_status='new')
     then raise exception 'Incorrect checkout defaults'; end if;
+  if has_column_privilege('authenticated','public.plate_orders','payment_status','SELECT')
+    or has_column_privilege('anon','public.plate_orders','payment_status','SELECT')
+    or has_column_privilege('authenticated','public.plate_orders','payment_status','UPDATE')
+    or has_column_privilege('authenticated','public.plate_orders','fulfillment_status','UPDATE')
+    then raise exception 'Admin-only fields exposed'; end if;
+  begin
+    perform payment_status from public.plate_orders where id=target;
+    raise exception 'Customer could read their own payment status';
+  exception when insufficient_privilege then null; end;
   if has_function_privilege('anon','public.update_plate_order_status(uuid,integer,text,text,uuid)','EXECUTE')
     or has_function_privilege('authenticated','public.update_plate_order_status(uuid,integer,text,text,uuid)','EXECUTE')
     then raise exception 'Public status action'; end if;
@@ -25,6 +34,8 @@ set local role service_role;
 do $$
 declare target uuid := 'a7644001-c021-4f35-89b0-8ce15387fca5';
 begin
+  if not exists(select from public.plate_orders where id=target and payment_status='unpaid')
+    then raise exception 'Invalid initial payment status'; end if;
   if not public.update_plate_order_status(target,1,'in_progress','paid',null)
     then raise exception 'Valid update failed'; end if;
   if public.update_plate_order_status(target,1,'stitched','unpaid',null)
