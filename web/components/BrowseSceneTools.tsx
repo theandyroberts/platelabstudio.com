@@ -157,10 +157,23 @@ export function ActiveSceneClips({ state, sceneId, pendingSku, onSceneChange, on
 }
 
 export function BrowseSceneTools({ state, sceneId, onSceneChange }: SceneToolsProps) {
-  return <div className={styles.rail} data-open={state.open}>
+  const railRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The sticky navigation can wrap on narrow screens.
+    const header = document.querySelector(".site-header");
+    const rail = railRef.current;
+    if (!header || !rail) return;
+    const observer = new ResizeObserver(() => {
+      rail.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={railRef} className={styles.rail} data-open={state.open}>
     <aside id="search-scene-panel" className={styles.drawer} aria-label="Projects and scenes" inert={!state.open}>
       <div className={styles.drawerContent}>
-        <header className={styles.drawerHeader}><h2>Projects & scenes</h2><button aria-label="Collapse projects and scenes" onClick={() => state.setOpen(false)}><CaretLeft size={18} /></button></header>
+        <h2 className={styles.drawerHeader}>Projects & scenes</h2>
         {state.library?.authenticated ? <nav className={styles.projectTree} aria-label="Projects and scenes">
           {state.library.projects.map(project => <details key={project.id} open className={styles.project}>
             <summary><FolderOpen size={17} /><span>{project.name}</span></summary>
