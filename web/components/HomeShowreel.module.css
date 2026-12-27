@@ -14,7 +14,20 @@
   object-fit: contain;
 }
 
-.movie { pointer-events: none; }
+.movie {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* The 2.40:1 picture is letterboxed inside a 16:9 player. Scale both axes
+   by 2.40 / (16 / 9) so the picture fills the Lab height without stretching. */
+.movie iframe {
+  inset: 50% auto auto 50%;
+  width: 135%;
+  height: 135%;
+  transform: translate(-50%, -50%);
+}
+
 .movie[data-started="false"] { opacity: 0; }
 
 .controls {
