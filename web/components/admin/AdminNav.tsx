@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const sections = {
   "studio-controls": "Studio controls",
+  orders: "Orders",
   handoffs: "Handoffs",
   drafts: "Draft queue",
   stitch: "Stitch review",

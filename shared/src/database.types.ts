@@ -10,7 +10,7 @@ export type Database = {
   public: {
     Tables: {
       plate_orders: {
-        Row: {id:string;reference:string;user_id:string;submission_key:string;status:string;details:Json;items:Json;estimate_usd:number|null;license_version:string;recipient_email:string;created_at:string;email_status:string;email_sent_at:string|null;email_attempted_at:string|null;email_attempts:number}
+        Row: {id:string;reference:string;user_id:string;submission_key:string;status:string;fulfillment_status:"new"|"in_progress"|"stitched"|"delivered";payment_status:"unpaid"|"paid";status_version:number;details:Json;items:Json;estimate_usd:number|null;license_version:string;recipient_email:string;created_at:string;email_status:string;email_sent_at:string|null;email_attempted_at:string|null;email_attempts:number}
         Insert: {user_id:string;submission_key:string;details:Json;items:Json;license_version:string;recipient_email:string}
         Update: {email_status?:string;email_sent_at?:string|null;email_attempted_at?:string|null;email_attempts?:number}
         Relationships: []
@@ -975,6 +975,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      update_plate_order_status: {Args:{target_order:string;expected_version:number;fulfillment:string;payment:string;actor:string|null};Returns:boolean}
       submit_plate_order: {Args:{actor:string;request_key:string;order_details:Json;order_items:Json;recipient:string};Returns:string}
       claim_order_email: {Args:{target_order:string};Returns:boolean}
 
