@@ -77,8 +77,12 @@ No admin or service-role key is required to browse published clips.
 
 ### Homepage showreel
 
-The full homepage plays the Study14 reel muted, inline and on repeat above the
-existing hero, while it is on screen. It is delivered as an adaptive bitrate
+The full homepage opens with the Spheris movie reel. “show the lab 360”
+switches to the muted, looping Mustang Study14 reel. Its feature labels in
+`web/lib/labReelCues.ts` use playback seconds and 320 × 180 reference coordinates.
+Retiming or reframing the master requires updating those tracks.
+
+Study14 is delivered as an adaptive bitrate
 ladder, `/media/site/mustang-study14-reflections-stream-v1/` (360p to 1080p),
 so it starts quickly and keeps playing on a slow connection; the single file
 `/media/site/mustang-study14-reflections-browser-v1.mp4` (1920×1080, capped at
@@ -91,8 +95,7 @@ Provision them into the staging media mount before the app starts. The public
 coming-soon page is unchanged.
 
 On the full homepage only, the reel begins at the top of the viewport behind a
-fixed header with an 80%-opaque background. Navigation remains fully opaque;
-other pages retain the normal in-flow sticky header.
+transparent header. The controls follow the visible bottom edge of the reel.
 
 Use the clean 74-second, 3840x2160, 24 fps Study14 Reflections render, not
 `hero_sizzle_reel.mov` (a desktop recording with viewer controls). The master was
